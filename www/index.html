@@ -2971,17 +2971,26 @@ function updateToday(patch) {
   renderWorkouts();
 }
 
-function calcStreak() {
+function getAllActiveDates() {
   const all = load('tipidfit') || {};
+  const weights = load('weights') || [];
+  const routes = load('tipidfit_routes') || [];
+  const scans = load('tipidfit_ai_scans') || [];
+  const dates = new Set(Object.keys(all));
+  weights.forEach(w => { if (w && w.date) dates.add(w.date); });
+  routes.forEach(r => { if (r && r.date) dates.add(r.date); });
+  scans.forEach(s => { if (s && s.date) dates.add(s.date); });
+  dates.add(todayKey());
+  return dates;
+}
+
+function calcStreak() {
+  const dates = getAllActiveDates();
   let streak = 0;
   for (let i = 0; i < 365; i++) {
     const k = todayKey(-i);
-    const entry = all[k];
-    if (entry && (entry.water > 0 || Object.values(entry.checks || {}).some(Boolean) || Object.values(entry.workouts || {}).some(Boolean))) {
+    if (dates.has(k)) {
       streak++;
-    } else if (i === 0) {
-      // Today might just be starting; check if yesterday had activity
-      continue;
     } else {
       break;
     }
@@ -3806,9 +3815,8 @@ function renderWeights() {
 }
 
 function renderStats() {
-  const all = load('tipidfit') || {};
   const d = getToday();
-  $('#statDays').textContent = Object.keys(all).length;
+  $('#statDays').textContent = getAllActiveDates().size;
   $('#statStreak').textContent = calcStreak();
   $('#statWater').textContent = d.water;
   $('#statChecks').textContent = `${Object.values(d.checks || {}).filter(Boolean).length}/${CHECKS.length}`;
@@ -4808,6 +4816,25 @@ function renderAiHistory() {
         <button class="weight-del" onclick="deleteSavedScan('${s.id}')" aria-label="Burahin">×</button>
       </div>`).join('')}`;
 }
+
+// Auto-refresh dashboard if the date rolls over while app stays open
+let lastRenderedDate = todayKey();
+function checkDateRollover() {
+  const nowKey = todayKey();
+  if (nowKey !== lastRenderedDate) {
+    lastRenderedDate = nowKey;
+    selectedHistDate = nowKey;
+    getToday();
+    renderHome();
+    renderWorkouts();
+    renderStats();
+    showTip();
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkDateRollover();
+});
+setInterval(checkDateRollover, 60000);
 
 // Init
 initTheme();
