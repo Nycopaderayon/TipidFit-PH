@@ -1,6 +1,6 @@
 {
   "name": "dietaryapp",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Murang diet + libreng home exercise + tracker para sa Pinoy. Libre, walang gym, walang mahal na pagkain. Gumagana sa **Android, iOS, at Web** bilang PWA (installable, offline-capable).",
   "main": "sw.js",
   "scripts": {
