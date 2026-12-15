@@ -1,0 +1,4836 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15803d" id="metaTheme">
+<meta name="description" content="TipidFit PH - Murang diet, libreng exercise, tracker para sa Pinoy.">
+<title>TipidFit PH — Murang Diet, Healthy Buhay</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+:root {
+  --brand: #16a34a;
+  --brand-dark: #15803d;
+  --brand-deep: #14532d;
+  --brand-soft: #dcfce7;
+  --brand-tint: #f0fdf4;
+  --accent-blue: #0ea5e9;
+  --accent-blue-soft: #e0f2fe;
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --red-bg: #fef2f2;
+  --bg: #f4f7f5;
+  --card: #ffffff;
+  --card-subtle: #f8faf9;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --header-bg: rgba(244, 247, 245, 0.88);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --radius-xs: 10px;
+  --ring-track: #e2e8f0;
+}
+
+[data-theme="dark"] {
+  --brand: #22c55e;
+  --brand-dark: #4ade80;
+  --brand-deep: #bbf7d0;
+  --brand-soft: rgba(34, 197, 94, 0.16);
+  --brand-tint: rgba(34, 197, 94, 0.09);
+  --accent-blue: #38bdf8;
+  --accent-blue-soft: rgba(56, 189, 248, 0.16);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --amber-bg: rgba(251, 191, 36, 0.08);
+  --amber-border: rgba(251, 191, 36, 0.25);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.16);
+  --red-bg: rgba(248, 113, 113, 0.08);
+  --bg: #0b110e;
+  --card: #131c17;
+  --card-subtle: #19241e;
+  --text: #f1f5f9;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --nav-bg: rgba(19, 28, 23, 0.92);
+  --header-bg: rgba(11, 17, 14, 0.88);
+  --ring-track: #24332a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  transition: background 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top App Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+
+.topbar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #16a34a, #0d9488);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-text h1 {
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.brand-text span {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+  padding: 0;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* Main Layout */
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.view.animating {
+  animation: fadeSlide 0.2s ease;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.card-title svg {
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.card-sub {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Hero Card */
+.hero-card {
+  background: linear-gradient(135deg, #15803d 0%, #166534 55%, #0f766e 100%);
+  color: #fff;
+  border: 0;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(21, 128, 61, 0.24);
+}
+
+.hero-card::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  top: -60px;
+  right: -40px;
+  pointer-events: none;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-greet h2 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 3px;
+}
+
+.hero-date {
+  font-size: 12.5px;
+  opacity: 0.88;
+  text-transform: capitalize;
+}
+
+.hero-msg {
+  margin-top: 10px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  padding: 6px 11px;
+  border-radius: 999px;
+  display: inline-block;
+  font-weight: 600;
+}
+
+.ring-wrap {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.ring-wrap svg {
+  transform: rotate(-90deg);
+  width: 76px;
+  height: 76px;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 7;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.ring-label small {
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-metric {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 14px;
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.hero-metric strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.hero-metric span {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Buttons */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+  transition: transform 0.14s ease, background 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  width: 100%;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.22);
+}
+
+.btn:hover {
+  filter: brightness(1.03);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--brand-dark);
+  border: 1.5px solid var(--border-strong);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: var(--radius-xs);
+}
+
+.btn-danger-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 9px 14px;
+  border-radius: var(--radius-xs);
+}
+
+.btn-sm {
+  padding: 8px 12px;
+  font-size: 13px;
+  width: auto;
+  border-radius: var(--radius-xs);
+}
+
+/* Filter Chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+
+.chip {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--card-subtle);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.chip.active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+}
+
+/* Checklist */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.check-item:active {
+  transform: scale(0.985);
+}
+
+.check-item.done {
+  background: var(--brand-tint);
+  border-color: rgba(22, 163, 74, 0.28);
+}
+
+.check-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--card);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-item.done .check-box {
+  background: var(--brand);
+  border-color: var(--brand);
+  transform: scale(1.06);
+}
+
+.check-box svg {
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.15s ease, transform 0.2s ease;
+}
+
+.check-item.done .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.check-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+
+.check-item.done .check-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.check-emoji {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Water Tracker */
+.water-glasses {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+
+.glass-btn {
+  aspect-ratio: 1 / 1.15;
+  border-radius: 12px;
+  background: var(--card-subtle);
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  color: var(--muted);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.glass-btn.filled {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  transform: translateY(-2px);
+}
+
+.glass-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.glass-num {
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.water-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.water-controls .btn {
+  flex: 1;
+  background: var(--accent-blue);
+  box-shadow: 0 3px 10px rgba(14, 165, 233, 0.26);
+}
+
+.water-count-badge {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-blue);
+  background: var(--accent-blue-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Tip Card */
+.tip-card {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+}
+
+.tip-card .card-title svg {
+  color: var(--amber);
+}
+
+.tip-body {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text);
+  margin: 4px 0 12px;
+  min-height: 44px;
+}
+
+.tip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tip-counter {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+/* Forms & Inputs */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+input[type="number"], input[type="text"], input[type="search"] {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-family: inherit;
+  background: var(--card-subtle);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.search-wrap {
+  position: relative;
+  margin: 10px 0;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-wrap input {
+  padding-left: 38px;
+}
+
+/* BMI Spectrum */
+.bmi-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  display: none;
+}
+
+.bmi-box.show {
+  display: block;
+  animation: fadeSlide 0.2s ease;
+}
+
+.bmi-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bmi-val {
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.bmi-bar-wrap {
+  position: relative;
+  margin: 12px 0 8px;
+}
+
+.bmi-bar {
+  height: 10px;
+  border-radius: 999px;
+  display: grid;
+  grid-template-columns: 22% 28% 20% 30%;
+  overflow: hidden;
+}
+
+.bmi-bar span:nth-child(1) { background: #38bdf8; }
+.bmi-bar span:nth-child(2) { background: #22c55e; }
+.bmi-bar span:nth-child(3) { background: #f59e0b; }
+.bmi-bar span:nth-child(4) { background: #ef4444; }
+
+.bmi-marker {
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 3px solid var(--card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+  transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bmi-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Tags & Badges */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+
+.tag.amber { background: var(--amber-soft); color: var(--amber); }
+.tag.blue { background: var(--accent-blue-soft); color: var(--accent-blue); }
+.tag.red { background: var(--red-soft); color: var(--red); }
+.tag.neutral { background: var(--card-subtle); color: var(--muted); border: 1px solid var(--border); }
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Meal & Workout Cards */
+.item-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease;
+}
+
+.item-card.completed {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: var(--brand-tint);
+}
+
+.item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.item-title {
+  font-size: 15.5px;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.price-pill {
+  flex-shrink: 0;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.item-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* Timeline (Sample 1-Day Meal Plan) */
+.timeline {
+  position: relative;
+  padding-left: 20px;
+  margin-top: 10px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--brand-soft);
+}
+
+.tl-item {
+  position: relative;
+  padding-bottom: 14px;
+}
+
+.tl-item:last-child {
+  padding-bottom: 0;
+}
+
+.tl-dot {
+  position: absolute;
+  left: -19px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+.tl-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tl-desc {
+  font-size: 13.5px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+/* Avoid / Warning Callout */
+.callout-red {
+  background: var(--red-bg);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-top: 14px;
+}
+
+.callout-red h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--red);
+  margin-bottom: 6px;
+}
+
+.clean-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clean-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.clean-list .li-ico {
+  flex-shrink: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* Workout Timer */
+.timer-card {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f8fafc;
+  border: 0;
+}
+
+[data-theme="dark"] .timer-card {
+  background: linear-gradient(135deg, #16241d, #1f3328);
+  border: 1px solid var(--border);
+}
+
+.timer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.timer-display {
+  font-size: 42px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  text-align: center;
+  margin: 10px 0 4px;
+}
+
+.timer-name {
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.timer-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.timer-bar > div {
+  height: 100%;
+  background: #22c55e;
+  width: 100%;
+  transition: width 0.3s linear;
+}
+
+.timer-presets {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+}
+
+.preset-btn.active {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.timer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.timer-actions .btn-outline {
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Tracker Stats & Chart */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat-tile {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px;
+}
+
+.stat-tile strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 850;
+  color: var(--brand-dark);
+  letter-spacing: -0.02em;
+}
+
+.stat-tile span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.weight-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.weight-input-row input {
+  flex: 1;
+}
+
+.weight-input-row .btn {
+  width: auto;
+  padding: 0 18px;
+  flex-shrink: 0;
+}
+
+.weight-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+
+.ws-box {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.ws-box b {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ws-box span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chart-wrap {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 12px 10px;
+  margin: 12px 0 14px;
+  overflow: hidden;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-focus {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chart-focus strong {
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.chart-focus span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chart-pill {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.chart-pill.active {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.goal-inline {
+  display: none;
+  gap: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.goal-inline.open {
+  display: flex;
+}
+
+.goal-inline input {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.chart-pt {
+  cursor: pointer;
+}
+
+.weight-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weight-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: var(--card-subtle);
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+
+.weight-del {
+  background: transparent;
+  color: var(--muted);
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+
+.weight-del:hover {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+}
+
+.nav-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-cam-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.nav-cam-btn {
+  width: 60px;
+  height: 60px;
+  margin-top: -22px;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--text-2);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-cam-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.nav-cam-btn:active {
+  transform: scale(0.93);
+}
+
+[data-theme="dark"] .nav-cam-btn {
+  background: var(--card-subtle);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+
+.nav-btn {
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 4px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nav-ico {
+  width: 44px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn.active {
+  color: var(--brand-dark);
+}
+
+.nav-btn.active .nav-ico {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: #0f172a;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+[data-theme="dark"] .toast {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 70;
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: grid;
+  animation: fadeSlide 0.16s ease;
+}
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: var(--shadow-md);
+}
+
+.modal h3 {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.modal p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+.row-gap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Fitness Assessment & Quiz */
+.assess-cta {
+  background: linear-gradient(135deg, var(--brand-tint), var(--card));
+  border: 1.5px solid rgba(22, 163, 74, 0.25);
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.plan-box {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.plan-box small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.plan-box strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.plan-note {
+  background: var(--card-subtle);
+  border-left: 3px solid var(--brand);
+  border-radius: 0 10px 10px 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.injury-caution {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.injury-caution b {
+  color: var(--amber);
+}
+
+.quiz-modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 440px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
+
+.quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.quiz-step-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--brand-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.quiz-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--card-subtle);
+  color: var(--muted);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.quiz-progress {
+  height: 6px;
+  background: var(--ring-track);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.quiz-progress > div {
+  height: 100%;
+  background: var(--brand);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.quiz-q {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+}
+
+.quiz-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--card-subtle);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.quiz-opt.selected {
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-soft);
+}
+
+.quiz-opt-ico {
+  font-size: 20px;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.quiz-opt-body {
+  flex: 1;
+}
+
+.quiz-opt-title {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.quiz-opt-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.quiz-opt-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: transparent;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.quiz-opt.selected .quiz-opt-check {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.quiz-footer {
+  display: flex;
+  gap: 8px;
+}
+
+/* Segmented Switcher & Live Map */
+.seg-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 4px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.seg-btn {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.seg-btn.active {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+}
+
+.sub-pane { display: none; }
+.sub-pane.active { display: block; animation: fadeSlide 0.2s ease; }
+
+.map-shell {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-subtle);
+  height: 310px;
+  margin: 10px 0 12px;
+  transition: height 0.25s ease;
+}
+
+.map-shell.expanded {
+  height: 62vh;
+  min-height: 380px;
+}
+
+#activityMap {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+[data-theme="dark"] #activityMap .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%);
+}
+
+.map-overlay-btns {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.map-fab {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  padding: 0;
+}
+
+.live-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #16a34a;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.28);
+  animation: pulseDot 1.6s infinite;
+}
+
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.35); }
+  70% { box-shadow: 0 0 0 14px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0); }
+}
+
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.hud-tile {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: center;
+}
+
+.hud-tile strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.hud-tile span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.mode-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mode-pill {
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--card-subtle);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.mode-pill.active {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-deep);
+}
+
+.route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.route-row:last-child { margin-bottom: 0; }
+
+.route-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.gps-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gps-live-badge.recording {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* AI Camera Analyzer */
+.ai-modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
+
+.ai-dropzone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 16px;
+  background: var(--card-subtle);
+  padding: 18px 14px;
+  text-align: center;
+  margin: 10px 0 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-preview-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  margin: 0 auto 8px;
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.macro-box {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.macro-box b {
+  display: block;
+  font-size: 14px;
+  font-weight: 850;
+  color: var(--brand-dark);
+}
+
+.macro-box span {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ai-result-card {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+  animation: fadeSlide 0.2s ease;
+}
+
+.scan-hist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+.scan-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--border);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Daily History Viewer */
+.hist-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 10px 0 12px;
+}
+
+.hist-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  background: var(--card-subtle);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+
+.hist-day.selected {
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  color: var(--brand-deep);
+}
+
+.hist-day small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.hist-day strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.hist-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.hist-dot.has-data {
+  background: var(--brand);
+}
+
+.hist-dot.full {
+  background: #0ea5e9;
+}
+
+.hist-detail {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.hist-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.hist-mini {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.hist-mini b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+
+.hist-mini span {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hist-block {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.hist-block-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+
+.hist-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+@media (min-width: 640px) {
+  main { padding: 20px 20px 28px; }
+  .stats-grid, .hud-grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>TipidFit PH</h1>
+        <span>Murang diet · Libreng galaw</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="streak-pill" id="headerStreak" title="Sunod-sunod na araw">🔥 1 araw</span>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Palitan ang tema" title="Light / Dark mode">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME VIEW -->
+  <section id="home" class="view active">
+    <div class="card hero-card">
+      <div class="hero-top">
+        <div class="hero-greet">
+          <h2 id="greetingLine">Kumusta, ka-TipidFit!</h2>
+          <div class="hero-date" id="dateLine"></div>
+          <div class="hero-msg" id="heroMsg">Simulan natin ang araw!</div>
+        </div>
+        <div class="ring-wrap" aria-label="Daily progress">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="33"/>
+            <circle class="ring-fg" id="ringFg" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"/>
+          </svg>
+          <div class="ring-label">
+            <span id="ringPct">0%</span>
+            <small>araw mo</small>
+          </div>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <div class="hero-metric">
+          <strong id="heroChecks">0/6</strong>
+          <span>Checklist</span>
+        </div>
+        <div class="hero-metric">
+          <strong id="heroWater">0/8</strong>
+          <span>Basong Tubig</span>
+        </div>
+        <div class="hero-metric">
+          <strong id="heroWorkouts">0</strong>
+          <span>Exercise Done</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fitness Assessment Card -->
+    <div id="assessmentHomeCard"></div>
+
+    <!-- Water Tracker -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-blue)"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          Tubig Mo Ngayon
+        </div>
+        <span class="water-count-badge" id="waterBadge">0 / 8 baso</span>
+      </div>
+      <p class="card-sub">I-tap ang baso o pindutin ang + para magdagdag. Goal: 8 baso pataas.</p>
+      <div class="water-glasses" id="waterGlasses"></div>
+      <div class="water-controls">
+        <button class="btn-outline btn-sm" onclick="addWater(-1)">− 1 Baso</button>
+        <button class="btn btn-sm" onclick="addWater(1)">+ Uminom ng 1 Baso</button>
+      </div>
+    </div>
+
+    <!-- Daily Checklist -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Daily Checklist
+        </div>
+        <span class="tag" id="checkBadge">0 / 6</span>
+      </div>
+      <div class="check-list" id="checklist"></div>
+    </div>
+
+    <!-- Daily Tip -->
+    <div class="card tip-card">
+      <div class="card-header" style="margin-bottom:6px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          Tip Ngayon
+        </div>
+        <span class="tip-counter" id="tipCounter">1 / 1</span>
+      </div>
+      <div id="tipSource" style="margin-bottom:6px"></div>
+      <p class="tip-body" id="dailyTip"></p>
+      <div class="tip-footer">
+        <button class="btn-outline btn-sm" onclick="stepTip(-1)">← Nakaraan</button>
+        <button class="btn-soft btn-sm" onclick="stepTip(1)">Iba pang Tip →</button>
+      </div>
+    </div>
+
+    <!-- BMI Check -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom:4px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          BMI Check (Asian Cutoffs)
+        </div>
+        <span class="tag neutral">Libre</span>
+      </div>
+      <p class="card-sub">Gabay lang ito para malaman kung nasa healthy range ka — hindi kapalit ng doktor.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="height">Height (cm)</label>
+          <input id="height" type="number" placeholder="e.g. 165" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="weightBmi">Weight (kg)</label>
+          <input id="weightBmi" type="number" placeholder="e.g. 65" inputmode="decimal">
+        </div>
+      </div>
+      <button class="btn" style="margin-top:12px" onclick="calcBMI()">Compute BMI</button>
+      <div class="bmi-box" id="bmiBox">
+        <div class="bmi-head">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted);font-weight:700">IYONG BMI</div>
+            <div class="bmi-val" id="bmiVal">22.0</div>
+          </div>
+          <span class="tag" id="bmiCatBadge">Healthy</span>
+        </div>
+        <div class="bmi-bar-wrap">
+          <div class="bmi-bar"><span></span><span></span><span></span><span></span></div>
+          <div class="bmi-marker" id="bmiMarker" style="left:35%"></div>
+          <div class="bmi-scale">
+            <span>&lt;18.5</span>
+            <span>18.5–22.9</span>
+            <span>23–24.9</span>
+            <span>25+</span>
+          </div>
+        </div>
+        <p class="card-sub" id="bmiTipText" style="margin-top:10px;color:var(--text-2)"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD VIEW -->
+  <section id="food" class="view">
+    <div class="card">
+      <div class="card-header" style="margin-bottom:4px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          Murang Pagkain Pang-Diet
+        </div>
+        <span class="tag" id="mealCountBadge">9 meals</span>
+      </div>
+      <p class="card-sub">Presyo ay tantya sa palengke — mura, masustansya, at nakakabusog.</p>
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="mealSearch" placeholder="Maghanap (hal. itlog, tokwa, kamote...)" oninput="renderMeals()">
+      </div>
+      <div class="chips" id="mealChips">
+        <button class="chip active" data-f="all" onclick="setMealFilter('all')">Lahat</button>
+        <button class="chip" data-f="almusal" onclick="setMealFilter('almusal')">Almusal</button>
+        <button class="chip" data-f="tanghalian" onclick="setMealFilter('tanghalian')">Tanghalian</button>
+        <button class="chip" data-f="hapunan" onclick="setMealFilter('hapunan')">Hapunan</button>
+      </div>
+      <button class="btn-soft" style="width:100%;margin-top:10px" onclick="openAiCam('food')">📸 I-scan ang Pagkain gamit ang AI Camera</button>
+    </div>
+
+    <div id="mealList"></div>
+
+    <!-- Sample 1-Day Meal Plan -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          Sample 1-Day Meal Plan
+        </div>
+        <span class="price-pill">~₱100–140/day</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-label">Almusal</div>
+          <div class="tl-desc">2 nilagang itlog + 1 kamote o hinog na saging + tubig o kape na walang asukal</div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-label">Meryenda</div>
+          <div class="tl-desc">Mani (1 dakot, walang asin) o prutas na napapanahon</div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-label">Tanghalian</div>
+          <div class="tl-desc">1/2–1 cup kanin + sarciadong tokwa/itlog o sardinas + malunggay/kangkong</div>
+        </div>
+        <div class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="tl-label">Hapunan</div>
+          <div class="tl-desc">Lugaw na may monggo + itlog, o ginisang gulay sa kaunting mantika</div>
+        </div>
+      </div>
+      <p class="card-sub" style="margin-top:10px;font-size:12px">*Tantya lang. Ikaw ang mag-a-adjust depende sa budget at panlasa.</p>
+    </div>
+
+    <!-- Interactive Grocery List -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          Lingguhang Grocery List
+        </div>
+        <span class="tag" id="groceryCount">0 / 7</span>
+      </div>
+      <p class="card-sub" style="margin-bottom:10px">I-check habang namamalengke! Naka-save ito sa device mo.</p>
+      <div class="check-list" id="groceryList"></div>
+      <div class="row-gap" style="margin-top:12px">
+        <button class="btn-soft btn-sm" onclick="copyGrocery()">📋 Copy List</button>
+        <button class="btn-outline btn-sm" onclick="clearGroceryChecks()">I-uncheck Lahat</button>
+      </div>
+
+      <div class="callout-red">
+        <h3>🚫 Iwasan / Bawasan</h3>
+        <ul class="clean-list">
+          <li><span class="li-ico">•</span>Softdrinks, matamis na juice, at milktea</li>
+          <li><span class="li-ico">•</span>Mamantikang pritong pagkain araw-araw</li>
+          <li><span class="li-ico">•</span>Sobra-sobrang kanin + sabaw na sobrang alat</li>
+          <li><span class="li-ico">•</span>Processed meats araw-araw (hotdog, tocino)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKOUT VIEW -->
+  <section id="workout" class="view">
+    <div class="seg-switch" role="tablist" aria-label="Exercise mode">
+      <button class="seg-btn active" id="segHomeBtn" onclick="switchWorkoutTab('home')">🏠 Home Workout</button>
+      <button class="seg-btn" id="segMapBtn" onclick="switchWorkoutTab('map')">🗺️ Live Lakad / Jog</button>
+    </div>
+
+    <div id="workoutHomePane" class="sub-pane active">
+    <!-- Built-in Workout Timer -->
+    <div class="card timer-card">
+      <div class="timer-top">
+        <div class="card-title" style="color:#fff">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M12 5V2"/></svg>
+          Workout Timer
+        </div>
+        <span class="tag" style="background:rgba(34,197,94,0.2);color:#86efac" id="timerStatus">Handa</span>
+      </div>
+      <div class="timer-display" id="timerDisplay">00:30</div>
+      <div class="timer-name" id="timerExerciseName">Pumili ng oras o i-tap ang "Timer" sa exercise</div>
+      <div class="timer-bar"><div id="timerBarFill"></div></div>
+      <div class="timer-presets" id="timerPresets">
+        <button class="preset-btn" data-sec="20" onclick="setTimerPreset(20,'Quick Set')">20s</button>
+        <button class="preset-btn active" data-sec="30" onclick="setTimerPreset(30,'Standard Set')">30s</button>
+        <button class="preset-btn" data-sec="45" onclick="setTimerPreset(45,'Plank / Hold')">45s</button>
+        <button class="preset-btn" data-sec="60" onclick="setTimerPreset(60,'1 Min Set')">60s</button>
+        <button class="preset-btn" data-sec="180" onclick="setTimerPreset(180,'Warm-up / Cool-down')">3 min</button>
+      </div>
+      <div class="timer-actions">
+        <button class="btn" id="timerToggleBtn" onclick="toggleTimer()" style="flex:2">▶ Simulan</button>
+        <button class="btn-outline" onclick="resetTimer()" style="flex:1">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="margin-bottom:4px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+          Home Workout — Walang Gamit
+        </div>
+        <span class="tag" id="workoutDoneBadge">0 done</span>
+      </div>
+      <p class="card-sub" style="margin-bottom:10px">15–30 min, 3–5x/linggo. Mag-warm up ng 2–3 min bago magsimula. Tigil agad kung nahihilo o sumasakit ang dibdib.</p>
+      <div class="chips" id="workoutChips">
+        <button class="chip active" data-f="beginner" onclick="setWorkoutFilter('beginner')">Beginner</button>
+        <button class="chip" data-f="intermediate" onclick="setWorkoutFilter('intermediate')">Intermediate</button>
+        <button class="chip" data-f="all" onclick="setWorkoutFilter('all')">Lahat</button>
+      </div>
+    </div>
+
+    <div id="workoutPersonalBanner"></div>
+    <div id="workoutList"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></svg>
+          Araw-araw na Galaw (Libreng Exercise)
+        </div>
+      </div>
+      <ul class="clean-list">
+        <li><span class="li-ico">🚶</span><span><b>Lakad 30 min</b> — pinakamura at pinaka-epektibo para sa karamihan.</span></li>
+        <li><span class="li-ico">🪜</span><span>Maghagdan imbes na elevator o escalator kung kaya.</span></li>
+        <li><span class="li-ico">🧹</span><span>Maglinis ng bahay, mag-igib, maglaba — dagdag galaw din!</span></li>
+        <li><span class="li-ico">🧍</span><span>Tumayo at mag-unat kada 1 oras kung nakaupo buong araw.</span></li>
+      </ul>
+    </div>
+    </div><!-- /workoutHomePane -->
+
+    <!-- LIVE MAP PANE -->
+    <div id="workoutMapPane" class="sub-pane">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px">
+          <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+            Live Lakad &amp; Jogging Map
+          </div>
+          <span class="tag gps-live-badge" id="gpsStatusBadge">Handa</span>
+        </div>
+
+        <div class="mode-pills">
+          <button class="mode-pill active" id="modeWalkBtn" onclick="setActivityMode('walk')">🚶 Lakad (Walk)</button>
+          <button class="mode-pill" id="modeJogBtn" onclick="setActivityMode('jog')">🏃 Jogging (Run)</button>
+        </div>
+
+        <div class="map-shell" id="mapShell">
+          <div id="activityMap" aria-label="Live activity map"></div>
+          <div class="map-overlay-btns">
+            <button class="map-fab" onclick="locateMe(true)" title="Hanapin ang lokasyon ko" aria-label="Hanapin ang lokasyon ko">🎯</button>
+            <button class="map-fab" id="mapExpandBtn" onclick="toggleMapExpand()" title="Palakihin ang mapa" aria-label="Palakihin ang mapa">⛶</button>
+          </div>
+        </div>
+
+        <div class="hud-grid">
+          <div class="hud-tile"><strong id="hudDist">0.00 km</strong><span>Distansya</span></div>
+          <div class="hud-tile"><strong id="hudTime">00:00:00</strong><span>Oras</span></div>
+          <div class="hud-tile"><strong id="hudPace">--:-- /km</strong><span>Pace</span></div>
+          <div class="hud-tile"><strong id="hudKcal">0 kcal</strong><span>Est. Calories</span></div>
+        </div>
+
+        <div class="row-gap" style="margin-bottom:10px">
+          <button class="btn" id="trackStartBtn" style="flex:2" onclick="toggleTracking()">▶ Simulan ang Lakad</button>
+          <button class="btn-danger-soft" id="trackStopBtn" style="flex:1;display:none" onclick="stopAndSaveTracking()">⏹ I-save</button>
+        </div>
+
+        <div class="row-gap" style="justify-content:space-between;align-items:center">
+          <button class="btn-outline btn-sm" id="demoRouteBtn" onclick="toggleDemoRoute()">🧪 Demo Route</button>
+          <span class="card-sub" style="font-size:12px" id="gpsHintText">I-on ang GPS/Location para sa live route.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Mga Nakaraang Lakad / Jog
+          </div>
+          <span class="tag neutral" id="routesCountBadge">0 saved</span>
+        </div>
+        <div id="routesHistoryList"></div>
+      </div>
+    </div><!-- /workoutMapPane -->
+  </section>
+
+  <!-- TRACKER VIEW -->
+  <section id="tracker" class="view">
+    <div class="card">
+      <div class="card-header" style="margin-bottom:4px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Timbang Tracker
+        </div>
+      </div>
+      <p class="card-sub">I-log ang timbang mo kahit 1–2 beses kada linggo sa parehong oras (hal. paggising).</p>
+      <div class="weight-input-row">
+        <input id="logWeight" type="number" step="0.1" placeholder="Timbang (kg), hal. 64.5" inputmode="decimal" onkeydown="if(event.key==='Enter')saveWeight()">
+        <button class="btn" onclick="saveWeight()">I-save</button>
+      </div>
+      <div id="weightHistory"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          Progress Ko
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-tile"><strong id="statDays">0</strong><span>Araw na naitala</span></div>
+        <div class="stat-tile"><strong id="statStreak">1</strong><span>Current Streak</span></div>
+        <div class="stat-tile"><strong id="statWater">0</strong><span>Baso ngayon</span></div>
+        <div class="stat-tile"><strong id="statChecks">0/6</strong><span>Checklist ngayon</span></div>
+      </div>
+      <p class="card-sub" style="margin:12px 0">Naka-save lahat sa device mo lang (localStorage). Walang account, walang bayad, private.</p>
+      <div class="row-gap">
+        <button class="btn-soft btn-sm" onclick="exportBackup()">⬇️ Export Backup</button>
+        <button class="btn-outline btn-sm" onclick="$('#importBackupInput').click()">⬆️ Import</button>
+        <input type="file" id="importBackupInput" accept="application/json" style="display:none" onchange="importBackup(this)">
+        <button class="btn-outline btn-sm" onclick="askResetToday()">I-reset Ngayon</button>
+        <button class="btn-danger-soft btn-sm" onclick="askResetAll()">Burahin Lahat</button>
+      </div>
+    </div>
+
+    <!-- Daily History Viewer -->
+    <div class="card">
+      <div class="card-header" style="margin-bottom:4px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          Daily History (Saved Data)
+        </div>
+        <span class="tag neutral" id="storageSizeBadge">💾 0 KB</span>
+      </div>
+      <p class="card-sub">I-tap ang kahit anong petsa para makita ang naka-save mong tubig, checklist, workouts, lakad, at AI scans.</p>
+      <div class="hist-strip" id="histStrip"></div>
+      <div id="histOlderWrap" style="margin-bottom:10px"></div>
+      <div class="hist-detail" id="histDetail"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          Iba Pang Para Maging Healthy
+        </div>
+      </div>
+      <ul class="clean-list">
+        <li><span class="li-ico">😴</span><span><b>Tulog 7–8 oras</b> — kulang sa tulog = mas madaling magutom.</span></li>
+        <li><span class="li-ico">🚭</span><span>Iwasan ang yosi at sobrang inom ng alak.</span></li>
+        <li><span class="li-ico">🧼</span><span>Maghugas ng kamay bago kumain at magluto.</span></li>
+        <li><span class="li-ico">🥦</span><span>Kumain ng gulay o prutas araw-araw, kahit konti.</span></li>
+        <li><span class="li-ico">🩺</span><span>Magpakonsulta sa health center kung may nararamdaman — libre ang konsulta sa RHU.</span></li>
+        <li><span class="li-ico">🧘</span><span>Stress? Maglakad, huminga nang malalim, makinig sa musika.</span></li>
+        <li><span class="li-ico">📵</span><span>Bawasan ang screen time 30 min bago matulog.</span></li>
+      </ul>
+      <p class="card-sub" style="margin-top:12px;font-size:12px">⚠️ Hindi ito medical advice. Kung may diabetes, high blood, o ibang kondisyon, kumonsulta muna sa doktor.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-v="home" onclick="show('home',this)">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </span>
+      Ngayon
+    </button>
+    <button class="nav-btn" data-v="food" onclick="show('food',this)">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      </span>
+      Pagkain
+    </button>
+    <div class="nav-cam-wrap">
+      <button class="nav-cam-btn" onclick="openAiCam('food')" aria-label="AI Food & Body Camera" title="AI Food & Body Camera">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+    </div>
+    <button class="nav-btn" data-v="workout" onclick="show('workout',this)">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+      </span>
+      Exercise
+    </button>
+    <button class="nav-btn" data-v="tracker" onclick="show('tracker',this)">
+      <span class="nav-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      </span>
+      Tracker
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Kumpirmahin</h3>
+    <p id="modalBody"></p>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeModal()">Kanselahin</button>
+      <button class="btn" id="modalConfirmBtn">Oo, ituloy</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="quizBackdrop" onclick="if(event.target===this)closeQuiz()">
+  <div class="quiz-modal" role="dialog" aria-modal="true" aria-label="Fitness Assessment Quiz">
+    <div class="quiz-top">
+      <span class="quiz-step-label" id="quizStepLabel">Step 1 of 3</span>
+      <button class="quiz-close" onclick="closeQuiz()" aria-label="Isara">×</button>
+    </div>
+    <div class="quiz-progress"><div id="quizProgressBar" style="width:33%"></div></div>
+    <div id="quizBody"></div>
+    <div class="quiz-footer" id="quizFooter"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="aiCamBackdrop" onclick="if(event.target===this)closeAiCam()">
+  <div class="ai-modal" role="dialog" aria-modal="true" aria-label="AI Camera Analyzer">
+    <div class="quiz-top">
+      <span class="quiz-step-label" style="font-size:13px">📸 AI Camera Analyzer</span>
+      <button class="quiz-close" onclick="closeAiCam()" aria-label="Isara">×</button>
+    </div>
+
+    <div class="mode-pills" style="margin-bottom:10px">
+      <button class="mode-pill active" id="aiModeFoodBtn" onclick="setAiCamMode('food')">🍽️ Food Scan</button>
+      <button class="mode-pill" id="aiModeBodyBtn" onclick="setAiCamMode('body')">🧍 Body Scan</button>
+    </div>
+
+    <p class="card-sub" id="aiModeHint" style="font-size:12.5px">Kumuha ng litrato ng pagkain mo para ma-estimate ng AI ang calories, protein, at healthy Pinoy tip.</p>
+
+    <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleAiFile(this)">
+    <input type="file" id="aiGalleryInput" accept="image/*" style="display:none" onchange="handleAiFile(this)">
+
+    <div class="ai-dropzone" id="aiDropzone">
+      <div id="aiEmptyPrompt">
+        <div style="font-size:34px;margin-bottom:6px" id="aiDropEmoji">🍽️</div>
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:10px">Walang litrato pa</div>
+        <div class="row-gap" style="justify-content:center">
+          <button class="btn btn-sm" onclick="$('#aiCamInput').click()">📷 Buksan ang Camera</button>
+          <button class="btn-outline btn-sm" onclick="$('#aiGalleryInput').click()">🖼️ Gallery</button>
+        </div>
+      </div>
+      <div id="aiPreviewWrap" style="display:none">
+        <img id="aiPreviewImg" class="ai-preview-img" alt="Selected photo preview">
+        <div class="row-gap" style="justify-content:center">
+          <button class="btn-outline btn-sm" onclick="$('#aiCamInput').click()">📷 Palitan</button>
+          <button class="btn-outline btn-sm" onclick="$('#aiGalleryInput').click()">🖼️ Gallery</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" id="aiAnalyzeBtn" onclick="runAiAnalysis()">✨ I-analyze gamit ang AI</button>
+
+    <div id="aiResultWrap"></div>
+    <div id="aiHistoryWrap" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// Local date key (fixes UTC midnight bug for PH timezone UTC+8)
+function todayKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+const load = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// Modal
+let modalAction = null;
+function openModal(title, body, confirmText, danger, onConfirm) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').textContent = body;
+  const btn = $('#modalConfirmBtn');
+  btn.textContent = confirmText;
+  btn.style.background = danger ? 'var(--red)' : 'var(--brand)';
+  modalAction = onConfirm;
+  $('#modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  $('#modalBackdrop').classList.remove('open');
+  modalAction = null;
+}
+$('#modalConfirmBtn').onclick = () => {
+  const fn = modalAction;
+  closeModal();
+  if (fn) fn();
+};
+
+// Theme
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('#metaTheme').setAttribute('content', t === 'dark' ? '#0b110e' : '#15803d');
+  $('#themeIcon').innerHTML = t === 'dark'
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+    : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+  if (typeof updateMapTiles === 'function') updateMapTiles();
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('tipidfit_theme', cur);
+  applyTheme(cur);
+  showToast(cur === 'dark' ? '🌙 Dark mode active' : '☀️ Light mode active');
+}
+function initTheme() {
+  const saved = localStorage.getItem('tipidfit_theme');
+  const pref = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(saved || pref);
+}
+
+// Data
+const CHECKS = [
+  { id: 'water', emoji: '💧', label: 'Uminom ng tubig (goal 8 baso)' },
+  { id: 'move', emoji: '🚶', label: 'Naglakad o gumalaw ng 30 minuto' },
+  { id: 'no_soda', emoji: '🥤', label: 'Walang softdrinks ngayong araw' },
+  { id: 'gulay', emoji: '🥦', label: 'May kinain na gulay o prutas' },
+  { id: 'workout', emoji: '💪', label: 'Nag-exercise (kahit 10–15 min)' },
+  { id: 'sleep', emoji: '😴', label: 'Natulog ng sapat kagabi (7–8 oras)' }
+];
+
+const GROCERY_ITEMS = [
+  { id: 'bigas', text: 'Bigas (1/2–1 cup cooked lang bawat kain)' },
+  { id: 'itlog', text: 'Itlog (pinakamurang protein)' },
+  { id: 'carbs', text: 'Saging na saba/lakatan, kamote, kalabasa' },
+  { id: 'plant', text: 'Monggo, tokwa, mani (walang asin, konti lang)' },
+  { id: 'ulam', text: 'Sardinas, manok (leeg/atay — budget-friendly)' },
+  { id: 'gulay', text: 'Malunggay, kangkong, talbos ng kamote, repolyo, carrots' },
+  { id: 'pampalasa', text: 'Toyo, kalamansi, sili, bawang, sibuyas' }
+];
+
+const MEALS = [
+  { type: 'almusal', name: 'Nilagang Itlog + Kamote', cost: '₱25–35', kcal: '~350 kcal', protein: '12g protein', tags: ['Mura', 'Nakakabusog'], desc: '2 itlog + 1 malaking kamote. Pakulo lang, walang mantika.' },
+  { type: 'almusal', name: 'Lugaw + Itlog + Malunggay', cost: '₱20–30', kcal: '~300 kcal', protein: '10g protein', tags: ['Pinaka-mura', 'Magaan sa tiyan'], desc: 'Kanin na nilugaw, haluan ng malunggay at itlog. Perfect kung walang gana.' },
+  { type: 'almusal', name: 'Sinangag na Kanin (Tira) + Itlog', cost: '₱15–25', kcal: '~380 kcal', protein: '11g protein', tags: ['Tipid sa tira'], desc: 'Gamitin ang kaning tira kagabi, kaunting mantika, maraming bawang at sibuyas.' },
+  { type: 'tanghalian', name: 'Sardinas + Kangkong/Malunggay', cost: '₱35–50', kcal: '~400 kcal', protein: '18g protein', tags: ['May Omega-3', 'Mabilis lutuin'], desc: '1 lata sardinas (hugasan konti sa tubig para bawas alat) + ginisang gulay + 1/2–1 cup kanin.' },
+  { type: 'tanghalian', name: 'Sarciadong Tokwa + Itlog', cost: '₱40–60', kcal: '~420 kcal', protein: '20g protein', tags: ['Mataas protein', 'Mura'], desc: 'Tokwa + itlog sa kamatis at sibuyas. Mas mura kaysa karne, mataas pa ang protein.' },
+  { type: 'tanghalian', name: 'Monggo + Kalabasa + Malunggay', cost: '₱30–45', kcal: '~380 kcal', protein: '15g protein', tags: ['Murang ulam', '2–3 servings'], desc: 'Isang lutuan = 2–3 kainan. Kahit kaunting baboy lang o wala, masarap at masustansya.' },
+  { type: 'hapunan', name: 'Ginisang Gulay + Tahong/Itlog', cost: '₱40–70', kcal: '~350 kcal', protein: '16g protein', tags: ['Magaan'], desc: 'Repolyo/kangkong/carrot na ginisa + tahong o itlog. Kaunting kanin lang sa gabi.' },
+  { type: 'hapunan', name: 'Sinigang na Gulay (Sayote/Kangkong)', cost: '₱35–55', kcal: '~300 kcal', protein: '8g protein', tags: ['Mainit', 'Busog sa sabaw'], desc: 'Asim ng kalamansi o kamatis. Masarap, mura, marami ang sabaw kaya busog.' },
+  { type: 'hapunan', name: 'Kamote + Nilagang Itlog + Saging', cost: '₱30–40', kcal: '~400 kcal', protein: '12g protein', tags: ['Pinaka-simple'], desc: 'Kung pagod na: kamote, itlog, saging. Busog na, mura pa.' }
+];
+
+const WORKOUTS = [
+  { id: 'w1', level: 'beginner', name: '🚶 Lakad', sets: '30 min', sec: 1800, desc: 'Sa labas ng bahay, palengke, o paikot-ikot. Pinakamadaling simulan.', cautions: { ankle: 'Magsimula sa 10–15 min lang sa patag na daan at mag-sapatos na malambot.' } },
+  { id: 'w2', level: 'beginner', name: '🧱 Wall Push-up', sets: '3 × 10–15 reps', sec: 0, desc: 'Nakatayo, kamay sa pader. Mas madali kaysa sahig, maganda sa braso at dibdib.', cautions: { shoulder: 'Ilapit ang paa sa pader para mas magaan ang bigat sa balikat at pulso.' } },
+  { id: 'w3', level: 'beginner', name: '🪑 Chair Squat', sets: '3 × 10–12 reps', sec: 0, desc: 'Upo-tayo sa silya. Hawakan kung kailangan ng balanse.', cautions: { knee: 'Gumamit ng mas mataas na silya at huwag ibagsak ang upo — dahan-dahan lang.' } },
+  { id: 'w4', level: 'beginner', name: '🏃 March in Place / Jumping Jacks', sets: '3 × 30 sec', sec: 30, desc: 'Tumalon nang magaan o mag-march lang kung masakit ang tuhod.', cautions: { knee: 'Mag-march in place lang (walang talon) para ligtas ang tuhod.', ankle: 'Mag-step side-to-side lang imbes na tumalon.', back: 'Iwasan ang pagtalon — mag-march lang nang tuwid ang likod.' } },
+  { id: 'w5', level: 'beginner', name: '🧘 Plank (Tuhod)', sets: '3 × 20–30 sec', sec: 30, desc: 'Tuhod sa sahig kung mahirap. Hingang malalim, tuwid ang likod.', cautions: { shoulder: 'Gawin sa siko (forearm) o nakahilig sa matibay na mesa kung masakit ang pulso/balikat.', back: 'Huwag palaylayin ang balakang; itigil agad kung sumasakit ang lower back.' } },
+  { id: 'w6', level: 'intermediate', name: '💪 Floor Push-up', sets: '4 × 8–15 reps', sec: 0, desc: 'Full push-up sa sahig. Pahinga 30–60 sec sa pagitan ng sets.', cautions: { shoulder: 'Palitan muna ng Wall Push-up o incline push-up para hindi ma-strain ang balikat/pulso.' } },
+  { id: 'w7', level: 'intermediate', name: '🦵 Lunges', sets: '3 × 10 bawat paa', sec: 0, desc: 'Hakbang pasulong, pababa nang dahan-dahan. Hawak sa silya kung kailangan.', cautions: { knee: 'Palitan ng Chair Squat o gawing mababaw lang ang baba (mini-lunge).', ankle: 'Hawak sa pader/silya at gawing maikli ang hakbang.' } },
+  { id: 'w8', level: 'intermediate', name: '🔥 Squats (Bodyweight)', sets: '4 × 15–20 reps', sec: 0, desc: 'Baba na parang uupo, likod tuwid, tuhod hindi lalampas sa daliri.', cautions: { knee: 'Gawin muna ang Chair Squat at huwag masyadong malalim ang baba.', back: 'Panatilihing tuwid ang dibdib at huwag iyuko ang lower back.' } },
+  { id: 'w9', level: 'intermediate', name: '⏱️ Plank Full', sets: '3 × 45–60 sec', sec: 45, desc: 'Katawan tuwid na parang tabla, pigilan ang puson, huwag pigilan ang hininga.', cautions: { shoulder: 'Bumaba sa Plank (Tuhod) o forearm plank kung masakit ang balikat/pulso.', back: 'Bumaba sa Plank (Tuhod) ng 15–20 sec muna para protektado ang lower back.' } },
+  { id: 'w10', level: 'intermediate', name: '🏃 Burpee (walang push-up)', sets: '3 × 8–12 reps', sec: 0, desc: 'Squat, kamay sa sahig, hakbang o talon pabalik, tumayo. Dahan-dahan lang.', cautions: { knee: 'Huwag tumalon — mag-step back lang at mag-march in place.', back: 'Iwasan muna ito; palitan ng mabilis na lakad o march in place.', shoulder: 'Iwasan ang pagbaba sa sahig; palitan ng Chair Squat + March.', ankle: 'Walang talon — step back lang o palitan ng lakad.' } }
+];
+
+// Fitness Assessment Quiz Data
+const QUIZ_GOALS = [
+  { id: 'weight_loss', ico: '🔥', title: 'Magbawas ng Timbang (Weight Loss)', desc: 'Bawas taba, tipid-calorie meals, at mas magaan na katawan.' },
+  { id: 'muscle_gain', ico: '💪', title: 'Magpalakas / Muscle Gain', desc: 'Dagdag lakas at muscle gamit ang high-protein budget food.' },
+  { id: 'endurance', ico: '🏃', title: 'Endurance / Stamina', desc: 'Mas mahabang hinga, mas masigla, at hindi madaling mapagod.' }
+];
+
+const QUIZ_ACTIVITY = [
+  { id: 'sedentary', ico: '🪑', title: 'Sedentary (Laging Nakaupo)', desc: 'Minimal galaw, trabaho o aral sa desk halos buong araw.' },
+  { id: 'light', ico: '🚶', title: 'Lightly Active', desc: 'Naglalakad o gumagalaw nang magaan 1–2 beses sa isang linggo.' },
+  { id: 'moderate', ico: '🏃', title: 'Moderately Active', desc: 'Nag-e-exercise o aktibo 3–4 beses sa isang linggo.' },
+  { id: 'active', ico: '⚡', title: 'Very Active', desc: 'Halos araw-araw nag-e-exercise o pisikal ang trabaho.' }
+];
+
+const QUIZ_INJURIES = [
+  { id: 'none', ico: '✅', title: 'Wala naman (All good!)', desc: 'Walang masakit o iniindang injury ngayon.' },
+  { id: 'knee', ico: '🦵', title: 'Tuhod (Knee pain)', desc: 'Masakit kapag nag-squat, naghahagdan, o tumatalon.' },
+  { id: 'back', ico: '🦴', title: 'Likod / Lower Back', desc: 'Madaling sumakit ang balakang o ibabang likod.' },
+  { id: 'shoulder', ico: '💪', title: 'Balikat o Pulso (Shoulder / Wrist)', desc: 'Nahihirapan sa push-up o pagbuhat.' },
+  { id: 'ankle', ico: '🦶', title: 'Bukung-bukong / Paa (Ankle / Foot)', desc: 'Iwas sa talon o matagal na impact.' }
+];
+
+let quizStep = 0;
+let quizDraft = { goal: '', activity: '', injuries: ['none'] };
+
+function getAssessment() {
+  return load('tipidfit_assessment');
+}
+
+function buildAssessmentPlan(profile) {
+  const goalMap = {
+    weight_loss: {
+      label: 'Weight Loss',
+      ico: '🔥',
+      dietTip: '1/2 cup kanin + doblehin ang gulay at sabaw. Iwas softdrinks/milktea at subukan ang Nilagang Itlog + Kamote o Sinigang na Gulay.',
+      waterGoal: '8–10 baso/araw (uminom ng 1 baso bago kumain).'
+    },
+    muscle_gain: {
+      label: 'Muscle Gain',
+      ico: '💪',
+      dietTip: 'Tutok sa murang protein bawat kain: Sarciadong Tokwa + Itlog (20g), Sardinas + Gulay (18g), at Monggo (15g). Huwag mag-skip ng kain.',
+      waterGoal: '8–10 baso/araw para sa muscle recovery.'
+    },
+    endurance: {
+      label: 'Endurance / Stamina',
+      ico: '🏃',
+      dietTip: 'Kumain ng steady energy carbs: Kamote, saging na saba, lugaw + itlog, at gulay. Mag-hydrate bago at pagkatapos gumalaw.',
+      waterGoal: '9–12 baso/araw lalo na kapag pinapawisan.'
+    }
+  };
+
+  const actMap = {
+    sedentary: { label: 'Sedentary', level: 'beginner', schedule: '3x/linggo · 15–20 min' },
+    light: { label: 'Lightly Active', level: 'beginner', schedule: '3–4x/linggo · 20–25 min' },
+    moderate: { label: 'Moderately Active', level: 'intermediate', schedule: '4x/linggo · 25–30 min' },
+    active: { label: 'Very Active', level: 'intermediate', schedule: '4–5x/linggo · 30 min' }
+  };
+
+  const injuries = (profile.injuries || ['none']).filter(i => i !== 'none');
+  const g = goalMap[profile.goal] || goalMap.weight_loss;
+  const a = actMap[profile.activity] || actMap.sedentary;
+  // If user has injuries, recommend starting with Beginner/low-impact even if moderately active
+  const recLevel = injuries.length > 0 && profile.activity !== 'active' ? 'beginner' : a.level;
+
+  const injuryLabels = injuries.map(id => {
+    const found = QUIZ_INJURIES.find(x => x.id === id);
+    return found ? found.title.split(' (')[0] : id;
+  });
+
+  const injuryNote = injuries.length
+    ? `Low-impact mode active para sa: ${injuryLabels.join(', ')}. May ⚠️ Modify tips sa bawat exercise na kailangang ingatan.`
+    : 'Walang iniindang injury — ligtas sundan ang buong routine, pero mag-warm up pa rin ng 2–3 min.';
+
+  return {
+    goalLabel: `${g.ico} ${g.label}`,
+    activityLabel: a.label,
+    recLevel,
+    recLevelLabel: recLevel === 'beginner' ? 'Beginner' : 'Intermediate',
+    schedule: a.schedule,
+    dietTip: g.dietTip,
+    waterGoal: g.waterGoal,
+    injuries,
+    injuryLabels,
+    injuryNote
+  };
+}
+
+function openQuiz() {
+  const existing = getAssessment();
+  quizStep = 0;
+  quizDraft = existing
+    ? { goal: existing.goal || '', activity: existing.activity || '', injuries: [...(existing.injuries || ['none'])] }
+    : { goal: '', activity: '', injuries: ['none'] };
+  renderQuizStep();
+  $('#quizBackdrop').classList.add('open');
+}
+
+function closeQuiz() {
+  $('#quizBackdrop').classList.remove('open');
+}
+
+function selectQuizOption(field, value) {
+  if (field === 'injuries') {
+    if (value === 'none') {
+      quizDraft.injuries = ['none'];
+    } else {
+      let arr = (quizDraft.injuries || []).filter(v => v !== 'none');
+      if (arr.includes(value)) arr = arr.filter(v => v !== value);
+      else arr.push(value);
+      quizDraft.injuries = arr.length ? arr : ['none'];
+    }
+  } else {
+    quizDraft[field] = value;
+  }
+  renderQuizStep();
+}
+
+function renderQuizStep() {
+  const steps = [
+    {
+      label: 'Step 1 of 3 · Goal',
+      pct: 33,
+      q: 'Ano ang pangunahing fitness goal mo?',
+      sub: 'Gagamitin ito para i-customize ang budget food at workout tips mo.',
+      field: 'goal',
+      multi: false,
+      options: QUIZ_GOALS
+    },
+    {
+      label: 'Step 2 of 3 · Activity Level',
+      pct: 66,
+      q: 'Gaano ka ka-aktibo sa ngayon?',
+      sub: 'Piliin ang pinakamalapit sa karaniwang linggo mo.',
+      field: 'activity',
+      multi: false,
+      options: QUIZ_ACTIVITY
+    },
+    {
+      label: 'Step 3 of 3 · Injuries / Ingat',
+      pct: 100,
+      q: 'May nararamdaman o injury ka ba?',
+      sub: 'Pwedeng pumili ng higit sa isa para mabigyan ka ng ligtas na alternatives.',
+      field: 'injuries',
+      multi: true,
+      options: QUIZ_INJURIES
+    }
+  ];
+
+  const s = steps[quizStep];
+  $('#quizStepLabel').textContent = s.label;
+  $('#quizProgressBar').style.width = s.pct + '%';
+
+  $('#quizBody').innerHTML = `
+    <div class="quiz-q">${s.q}</div>
+    <p class="quiz-sub">${s.sub}</p>
+    <div class="quiz-options">
+      ${s.options.map(opt => {
+        const isSel = s.multi
+          ? (quizDraft.injuries || []).includes(opt.id)
+          : quizDraft[s.field] === opt.id;
+        return `
+          <button type="button" class="quiz-opt ${isSel ? 'selected' : ''}" onclick="selectQuizOption('${s.field}','${opt.id}')">
+            <span class="quiz-opt-ico">${opt.ico}</span>
+            <span class="quiz-opt-body">
+              <div class="quiz-opt-title">${opt.title}</div>
+              <div class="quiz-opt-desc">${opt.desc}</div>
+            </span>
+            <span class="quiz-opt-check">${isSel ? '✓' : ''}</span>
+          </button>`;
+      }).join('')}
+    </div>`;
+
+  const canNext = s.multi ? (quizDraft.injuries && quizDraft.injuries.length > 0) : !!quizDraft[s.field];
+  const isLast = quizStep === steps.length - 1;
+  $('#quizFooter').innerHTML = `
+    ${quizStep > 0 ? '<button type="button" class="btn-outline" style="flex:1" onclick="prevQuizStep()">← Balik</button>' : ''}
+    <button type="button" class="btn" style="flex:2;${canNext ? '' : 'opacity:0.45'}" ${canNext ? '' : 'disabled'} onclick="${isLast ? 'finishQuiz()' : 'nextQuizStep()'}">
+      ${isLast ? '✨ I-save ang Personal Plan' : 'Sunod →'}
+    </button>`;
+}
+
+function prevQuizStep() {
+  if (quizStep > 0) {
+    quizStep--;
+    renderQuizStep();
+  }
+}
+
+function nextQuizStep() {
+  if (quizStep < 2) {
+    quizStep++;
+    renderQuizStep();
+  }
+}
+
+function finishQuiz() {
+  const saved = { ...quizDraft, updatedAt: todayKey() };
+  save('tipidfit_assessment', saved);
+  const plan = buildAssessmentPlan(saved);
+  setWorkoutFilter(plan.recLevel);
+  renderAssessmentCard();
+  showTip();
+  closeQuiz();
+  showToast(`🎯 Handa na ang ${plan.recLevelLabel} plan mo!`);
+}
+
+function goToRecommendedWorkouts() {
+  const profile = getAssessment();
+  if (profile) {
+    const plan = buildAssessmentPlan(profile);
+    setWorkoutFilter(plan.recLevel);
+  }
+  const navBtn = document.querySelector('.nav-btn[data-v="workout"]');
+  if (navBtn) show('workout', navBtn);
+}
+
+function renderAssessmentCard() {
+  const el = $('#assessmentHomeCard');
+  if (!el) return;
+  const profile = getAssessment();
+
+  if (!profile) {
+    el.innerHTML = `
+      <div class="card assess-cta">
+        <div class="card-header" style="margin-bottom:6px">
+          <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Fitness Assessment Quiz
+          </div>
+          <span class="tag">30 sec</span>
+        </div>
+        <p class="card-sub" style="margin-bottom:12px">Sagutan ang 3 mabilis na tanong tungkol sa goal, activity level, at injuries mo para makuha ang personalized plan mo.</p>
+        <button class="btn" onclick="openQuiz()">🎯 Simulan ang Assessment</button>
+      </div>`;
+    return;
+  }
+
+  const plan = buildAssessmentPlan(profile);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header" style="margin-bottom:6px">
+        <div class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Personal Fitness Plan Mo
+        </div>
+        <button class="btn-soft btn-sm" onclick="openQuiz()">I-edit</button>
+      </div>
+      <div class="plan-grid">
+        <div class="plan-box"><small>Goal</small><strong>${plan.goalLabel}</strong></div>
+        <div class="plan-box"><small>Recommended Level</small><strong>${plan.recLevelLabel}</strong></div>
+        <div class="plan-box"><small>Schedule</small><strong>${plan.schedule}</strong></div>
+        <div class="plan-box"><small>Activity</small><strong>${plan.activityLabel}</strong></div>
+      </div>
+      <div class="plan-note"><b>🍚 Budget Diet Focus:</b> ${plan.dietTip}</div>
+      ${plan.injuries.length ? `<div class="injury-caution"><b>⚠️ Injury-Safe Note:</b> ${plan.injuryNote}</div>` : ''}
+      <div class="row-gap" style="margin-top:12px">
+        <button class="btn btn-sm" style="flex:1" onclick="goToRecommendedWorkouts()">💪 Tingnan ang Exercises</button>
+        <button class="btn-outline btn-sm" onclick="openQuiz()">Retake Quiz</button>
+      </div>
+    </div>`;
+}
+
+// Daily State
+function getToday() {
+  let all = load('tipidfit') || {};
+  const k = todayKey();
+  if (!all[k]) {
+    all[k] = { checks: {}, water: 0, workouts: {} };
+    save('tipidfit', all);
+  } else if (!all[k].workouts) {
+    all[k].workouts = {};
+  }
+  return all[k];
+}
+
+function updateToday(patch) {
+  let all = load('tipidfit') || {};
+  const k = todayKey();
+  let d = all[k] || { checks: {}, water: 0, workouts: {} };
+  Object.assign(d, patch);
+  all[k] = d;
+  save('tipidfit', all);
+  renderHome();
+  renderStats();
+  renderWorkouts();
+}
+
+function calcStreak() {
+  const all = load('tipidfit') || {};
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const k = todayKey(-i);
+    const entry = all[k];
+    if (entry && (entry.water > 0 || Object.values(entry.checks || {}).some(Boolean) || Object.values(entry.workouts || {}).some(Boolean))) {
+      streak++;
+    } else if (i === 0) {
+      // Today might just be starting; check if yesterday had activity
+      continue;
+    } else {
+      break;
+    }
+  }
+  return Math.max(streak, 1);
+}
+
+// Dynamic Data-Driven Tips (zero hardcoded static tips)
+let tipIdx = 0;
+
+function buildDynamicTips() {
+  const tips = [];
+  const d = getToday();
+  const checks = d.checks || {};
+  const water = d.water || 0;
+  const profile = getAssessment();
+  const weights = load('weights') || [];
+  const weightGoal = load('tipidfit_weight_goal');
+  const scans = load('tipidfit_ai_scans') || [];
+  const routes = load('tipidfit_routes') || [];
+  const bmiData = load('tipidfit_bmi');
+
+  // 1. Live Water intake tip
+  if (water === 0) {
+    tips.push({
+      tag: '💧 Base sa Tubig Mo',
+      text: '0 / 8 baso pa ang tubig mo ngayon. Uminom ng 1 baso ngayon para gumanda ang focus at maiwasan ang biglang gutom.'
+    });
+  } else if (water < 8) {
+    tips.push({
+      tag: '💧 Base sa Tubig Mo',
+      text: `May ${water} / 8 baso ka na ngayon — ${8 - water} baso na lang para maabot ang daily hydration goal mo!`
+    });
+  } else {
+    tips.push({
+      tag: '💧 Base sa Tubig Mo',
+      text: `Ayos! Umabot ka na sa ${water} baso ng tubig ngayong araw. Malaking tulong ito sa digestion at energy mo.`
+    });
+  }
+
+  // 2. Live Checklist progress tip
+  const missingChecks = CHECKS.filter(c => !checks[c.id]);
+  if (missingChecks.length === 0) {
+    tips.push({
+      tag: '✅ Base sa Checklist Mo',
+      text: `Kumpleto mo na lahat ng ${CHECKS.length}/${CHECKS.length} Daily Checklist items ngayon! Panatilihin ang ${calcStreak()}-day streak mo.`
+    });
+  } else {
+    const nextItem = missingChecks[0];
+    tips.push({
+      tag: '✅ Base sa Checklist Mo',
+      text: `${CHECKS.length - missingChecks.length}/${CHECKS.length} na ang tapos mo ngayon. Susunod na madaling gawin: ${nextItem.emoji} ${nextItem.label}.`
+    });
+  }
+
+  // 3. Latest AI Food Scan tip (from actual AI analysis)
+  const latestFood = scans.find(s => s.mode === 'food' && s.result && s.result.isValid !== false);
+  if (latestFood) {
+    const r = latestFood.result;
+    const foodAdvice = r.tip || r.summary || 'Panatilihin ang balanseng portion ng kanin, protein, at gulay.';
+    tips.push({
+      tag: '🍽️ Base sa AI Food Scan Mo',
+      text: `Huling scan: ${latestFood.title} (${r.calories || 'analyzed'}). ${foodAdvice}`
+    });
+  }
+
+  // 4. Latest AI Body Scan tip (from actual AI analysis)
+  const latestBody = scans.find(s => s.mode === 'body' && s.result && s.result.isValid !== false);
+  if (latestBody && latestBody.result) {
+    const firstBodyTip = Array.isArray(latestBody.result.tips) && latestBody.result.tips[0]
+      ? latestBody.result.tips[0]
+      : (latestBody.result.summary || '');
+    if (firstBodyTip) {
+      tips.push({
+        tag: '🧍 Base sa AI Body Scan Mo',
+        text: `${latestBody.title}: ${firstBodyTip}`
+      });
+    }
+  }
+
+  // 5. Fitness Assessment Plan tip
+  if (profile) {
+    const plan = buildAssessmentPlan(profile);
+    tips.push({
+      tag: `🎯 Base sa Plan Mo (${plan.goalLabel})`,
+      text: plan.dietTip
+    });
+    if (plan.injuries.length) {
+      tips.push({
+        tag: '⚠️ Injury-Safe Reminder',
+        text: plan.injuryNote
+      });
+    }
+  } else {
+    tips.push({
+      tag: '🎯 Fitness Assessment',
+      text: 'Wala ka pang personal plan — sagutan ang 30-sec Fitness Assessment sa itaas para ma-tailor ang diet at workout level mo.'
+    });
+  }
+
+  // 6. Weight Tracker & Goal tip
+  if (weights.length) {
+    const lastKg = weights[weights.length - 1].kg;
+    const firstKg = weights[0].kg;
+    const diff = Number((lastKg - firstKg).toFixed(1));
+    if (weightGoal) {
+      const rem = Number((lastKg - weightGoal).toFixed(1));
+      const msg = rem <= 0
+        ? `Nasa ${lastKg} kg ka na — naabot mo na ang ${weightGoal} kg goal mo! Mag-focus sa maintenance at consistency.`
+        : `Nasa ${lastKg} kg ka na — ${rem} kg na lang papunta sa ${weightGoal} kg target mo. Steady lang bawat linggo!`;
+      tips.push({ tag: '⚖️ Base sa Timbang & Goal Mo', text: msg });
+    } else if (weights.length >= 2) {
+      const trend = diff < 0
+        ? `Bumaba ka ng ${Math.abs(diff)} kg (${firstKg} → ${lastKg} kg). Maganda ang takbo ng progress mo!`
+        : (diff > 0
+          ? `Tumaas ng +${diff} kg (${firstKg} → ${lastKg} kg). I-check ang kanin/matamis na inumin at dagdagan ang lakad kung weight loss ang goal.`
+          : `Steady ang timbang mo sa ${lastKg} kg. Mag-set ng 🎯 Goal sa Tracker graph para mas malinaw ang target.`);
+      tips.push({ tag: '⚖️ Base sa Timbang Mo', text: trend });
+    } else {
+      tips.push({
+        tag: '⚖️ Base sa Timbang Mo',
+        text: `Naitala ang simula mong timbang na ${lastKg} kg. Mag-log ulit pagkatapos ng 3–7 araw para mabuo ang smooth trend graph mo.`
+      });
+    }
+  }
+
+  // 7. Live Map Walk/Jog Routes tip
+  if (routes.length) {
+    const totalKm = routes.reduce((acc, r) => acc + (Number(r.distKm) || 0), 0);
+    const latest = routes[0];
+    tips.push({
+      tag: '🗺️ Base sa Lakad / Jog Mo',
+      text: `May ${routes.length} saved activity ka na (kabuuang ${totalKm.toFixed(2)} km; huli: ${latest.distKm.toFixed(2)} km · ${latest.kcal} kcal). Subukan ulit mag-live route sa Exercise tab!`
+    });
+  }
+
+  // 8. BMI tip (if computed)
+  if (bmiData && bmiData.h && bmiData.w) {
+    const bmi = bmiData.w / ((bmiData.h / 100) ** 2);
+    const bmiStr = bmi.toFixed(1);
+    const bmiMsg = bmi < 18.5
+      ? `Ang BMI mo ay ${bmiStr} (Underweight). Dagdagan ang masustansyang calories: itlog, kamote, monggo, at mani.`
+      : (bmi < 23
+        ? `Ang BMI mo ay ${bmiStr} (Healthy Asian range). Panatilihin ang balanseng ulam, gulay, at regular na galaw.`
+        : `Ang BMI mo ay ${bmiStr} (Asian cutoff: 18.5–22.9). Malaking tulong ang 1/2 cup kanin + mas maraming gulay at 30 min lakad.`);
+    tips.push({ tag: '📊 Base sa BMI Mo', text: bmiMsg });
+  }
+
+  return tips;
+}
+
+function showTip() {
+  const list = buildDynamicTips();
+  if (!list.length) return;
+  const i = ((tipIdx % list.length) + list.length) % list.length;
+  const cur = list[i];
+  const srcEl = $('#tipSource');
+  if (srcEl) srcEl.innerHTML = `<span class="tag amber">${cur.tag}</span>`;
+  $('#dailyTip').textContent = cur.text;
+  $('#tipCounter').textContent = `${i + 1} / ${list.length}`;
+}
+
+function stepTip(delta) {
+  const list = buildDynamicTips();
+  if (!list.length) return;
+  tipIdx = ((tipIdx + delta) % list.length + list.length) % list.length;
+  showTip();
+}
+
+// Home Render
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Magandang umaga, ka-TipidFit!';
+  if (h < 18) return 'Magandang hapon, ka-TipidFit!';
+  return 'Magandang gabi, ka-TipidFit!';
+}
+
+function renderHome() {
+  const d = getToday();
+  $('#greetingLine').textContent = getGreeting();
+  $('#dateLine').textContent = new Date().toLocaleDateString('tl-PH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  const doneCount = Object.values(d.checks || {}).filter(Boolean).length;
+  const pct = Math.round((doneCount / CHECKS.length) * 100);
+  const circ = 207.35;
+  $('#ringFg').style.strokeDashoffset = (circ - (circ * pct) / 100).toFixed(2);
+  $('#ringPct').textContent = pct + '%';
+
+  $('#heroChecks').textContent = `${doneCount}/${CHECKS.length}`;
+  $('#heroWater').textContent = `${d.water}/8`;
+  const wDone = Object.values(d.workouts || {}).filter(Boolean).length;
+  $('#heroWorkouts').textContent = wDone;
+  $('#checkBadge').textContent = `${doneCount} / ${CHECKS.length}`;
+
+  if (pct === 100) $('#heroMsg').textContent = '🎉 Ayos! Natapos mo lahat ngayon!';
+  else if (pct >= 50) $('#heroMsg').textContent = '🔥 Kalahati na — tuloy-tuloy lang!';
+  else if (doneCount > 0) $('#heroMsg').textContent = '👍 Magandang simula, kaya mo yan!';
+  else $('#heroMsg').textContent = '🌱 Isa-isa lang, simula na tayo!';
+
+  const streak = calcStreak();
+  $('#headerStreak').textContent = `🔥 ${streak} ${streak === 1 ? 'araw' : 'araw'}`;
+
+  // Checklist
+  $('#checklist').innerHTML = CHECKS.map(c => {
+    const isDone = !!d.checks[c.id];
+    return `
+      <div class="check-item ${isDone ? 'done' : ''}" role="checkbox" aria-checked="${isDone}" tabindex="0"
+           onclick="toggleCheck('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCheck('${c.id}')}">
+        <span class="check-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span class="check-emoji">${c.emoji}</span>
+        <span class="check-text">${c.label}</span>
+      </div>`;
+  }).join('');
+
+  // Water glasses (8 interactive glasses)
+  $('#waterBadge').textContent = `${d.water} / 8 baso`;
+  let glassesHtml = '';
+  for (let i = 1; i <= 8; i++) {
+    const filled = d.water >= i;
+    glassesHtml += `
+      <button class="glass-btn ${filled ? 'filled' : ''}" onclick="setWater(${i})" aria-label="${i} baso ng tubig">
+        <svg viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        <span class="glass-num">${i}</span>
+      </button>`;
+  }
+  $('#waterGlasses').innerHTML = glassesHtml;
+  showTip();
+}
+
+function toggleCheck(id) {
+  const d = getToday();
+  const next = !d.checks[id];
+  d.checks[id] = next;
+  updateToday({ checks: d.checks });
+  const doneCount = Object.values(d.checks).filter(Boolean).length;
+  if (next && doneCount === CHECKS.length) {
+    showToast('🎉 Congrats! Kumpleto ang daily checklist mo!');
+  }
+}
+
+function setWater(target) {
+  const d = getToday();
+  const next = d.water === target ? target - 1 : target;
+  applyWater(next);
+}
+
+function addWater(delta) {
+  const d = getToday();
+  applyWater(Math.max(0, Math.min(20, d.water + delta)));
+}
+
+function applyWater(next) {
+  const d = getToday();
+  const patch = { water: next };
+  if (next >= 8 && !d.checks.water) {
+    d.checks.water = true;
+    patch.checks = d.checks;
+    showToast('💧 8 baso na! Na-check na rin ang water goal mo.');
+  } else if (next > d.water) {
+    showToast(`💧 ${next} / 8 baso ng tubig`);
+  }
+  updateToday(patch);
+}
+
+// BMI
+function initBmiInputs() {
+  const saved = load('tipidfit_bmi');
+  if (saved) {
+    if (saved.h) $('#height').value = saved.h;
+    if (saved.w) $('#weightBmi').value = saved.w;
+  }
+}
+
+function calcBMI() {
+  const hVal = parseFloat($('#height').value);
+  const wVal = parseFloat($('#weightBmi').value);
+  if (!hVal || !wVal || hVal < 50 || wVal < 15) {
+    showToast('⚠️ Pakilagay ang tamang height (cm) at weight (kg).');
+    return;
+  }
+  save('tipidfit_bmi', { h: hVal, w: wVal });
+  const h = hVal / 100;
+  const bmi = wVal / (h * h);
+  const bmiStr = bmi.toFixed(1);
+
+  let cat, badgeClass, tip, markerPct;
+  if (bmi < 18.5) {
+    cat = 'Underweight';
+    badgeClass = 'tag blue';
+    tip = 'Kulang sa timbang. Kumain ng masustansya: itlog, monggo, mani, kamote, at kumonsulta sa health center.';
+    markerPct = Math.max(4, Math.min(21, ((bmi - 13) / 5.5) * 22));
+  } else if (bmi < 23) {
+    cat = 'Healthy Range ✅';
+    badgeClass = 'tag';
+    tip = 'Ayos! Nasa healthy Asian BMI range ka (18.5–22.9). Panatilihin ang balanseng kain at regular na galaw.';
+    markerPct = 22 + ((bmi - 18.5) / 4.5) * 28;
+  } else if (bmi < 25) {
+    cat = 'Overweight (At-risk)';
+    badgeClass = 'tag amber';
+    tip = 'Bahagyang mataas para sa Asian cutoff (23–24.9). Bawasan ang matamis/kanin at dagdagan ang lakad araw-araw.';
+    markerPct = 50 + ((bmi - 23) / 2) * 20;
+  } else {
+    cat = 'Obese Range';
+    badgeClass = 'tag red';
+    tip = 'Dahan-dahan lang: iwas softdrinks, bawas kanin, lakad 30 min/araw. Magpakonsulta rin sa doktor o RHU.';
+    markerPct = Math.min(96, 70 + ((bmi - 25) / 12) * 30);
+  }
+
+  $('#bmiVal').textContent = bmiStr;
+  const badge = $('#bmiCatBadge');
+  badge.className = badgeClass;
+  badge.textContent = cat;
+  $('#bmiMarker').style.left = markerPct + '%';
+  $('#bmiTipText').textContent = tip;
+  $('#bmiBox').classList.add('show');
+  showTip();
+}
+
+// Meals
+let currentMealFilter = 'all';
+function setMealFilter(f) {
+  currentMealFilter = f;
+  $$('#mealChips .chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+  renderMeals();
+}
+
+function renderMeals() {
+  const q = ($('#mealSearch')?.value || '').trim().toLowerCase();
+  const list = MEALS.filter(m => {
+    const matchType = currentMealFilter === 'all' || m.type === currentMealFilter;
+    const matchQ = !q || (m.name + ' ' + m.desc + ' ' + m.tags.join(' ')).toLowerCase().includes(q);
+    return matchType && matchQ;
+  });
+  $('#mealCountBadge').textContent = `${list.length} ${list.length === 1 ? 'meal' : 'meals'}`;
+  $('#mealList').innerHTML = list.map(m => `
+    <div class="item-card">
+      <div class="item-top">
+        <div class="item-title">${m.name}</div>
+        <span class="price-pill">${m.cost}</span>
+      </div>
+      <p class="item-desc">${m.desc}</p>
+      <div class="tags-row">
+        <span class="tag">${m.kcal}</span>
+        <span class="tag blue">${m.protein}</span>
+        ${m.tags.map(t => `<span class="tag amber">${t}</span>`).join('')}
+        <span class="tag neutral" style="text-transform:capitalize">${m.type}</span>
+      </div>
+    </div>`).join('') || '<div class="card"><p class="card-sub" style="text-align:center">Walang nahanap na pagkain. Subukan ang ibang salita.</p></div>';
+}
+
+// Grocery List
+function renderGrocery() {
+  const checks = load('tipidfit_grocery') || {};
+  const done = Object.values(checks).filter(Boolean).length;
+  $('#groceryCount').textContent = `${done} / ${GROCERY_ITEMS.length}`;
+  $('#groceryList').innerHTML = GROCERY_ITEMS.map(item => {
+    const isDone = !!checks[item.id];
+    return `
+      <div class="check-item ${isDone ? 'done' : ''}" role="checkbox" aria-checked="${isDone}" tabindex="0"
+           onclick="toggleGrocery('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleGrocery('${item.id}')}">
+        <span class="check-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <span class="check-text">${item.text}</span>
+      </div>`;
+  }).join('');
+}
+
+function toggleGrocery(id) {
+  const checks = load('tipidfit_grocery') || {};
+  checks[id] = !checks[id];
+  save('tipidfit_grocery', checks);
+  renderGrocery();
+}
+
+function clearGroceryChecks() {
+  save('tipidfit_grocery', {});
+  renderGrocery();
+  showToast('Na-uncheck na ang grocery list.');
+}
+
+function copyGrocery() {
+  const text = '🛒 TipidFit PH — Lingguhang Grocery List:\n' + GROCERY_ITEMS.map(i => '• ' + i.text).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 Na-copy na ang grocery list!')).catch(() => showToast('Hindi ma-copy, i-screenshot na lang.'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('📋 Na-copy na ang grocery list!');
+  }
+}
+
+// Workouts & Timer
+let currentWorkoutFilter = 'beginner';
+function setWorkoutFilter(f) {
+  currentWorkoutFilter = f;
+  $$('#workoutChips .chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+  renderWorkouts();
+}
+
+function renderWorkouts() {
+  const d = getToday();
+  const doneMap = d.workouts || {};
+  const totalDone = Object.values(doneMap).filter(Boolean).length;
+  $('#workoutDoneBadge').textContent = `${totalDone} done`;
+
+  const profile = getAssessment();
+  const plan = profile ? buildAssessmentPlan(profile) : null;
+  const userInjuries = plan ? plan.injuries : [];
+
+  const bannerEl = $('#workoutPersonalBanner');
+  if (bannerEl) {
+    if (plan) {
+      bannerEl.innerHTML = `
+        <div class="card" style="padding:14px 16px;background:var(--brand-tint);border-color:rgba(22,163,74,0.25)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="font-size:13.5px;font-weight:750;color:var(--text)">
+              🎯 Plan Mo: ${plan.goalLabel} · ${plan.recLevelLabel} (${plan.schedule})
+            </div>
+            <button class="btn-soft btn-sm" onclick="openQuiz()">Quiz</button>
+          </div>
+          ${userInjuries.length ? `<div class="injury-caution"><b>⚠️ Low-Impact Active:</b> ${plan.injuryNote}</div>` : ''}
+        </div>`;
+    } else {
+      bannerEl.innerHTML = `
+        <div class="card" style="padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <span class="card-sub">Gusto mo ng injury-safe at personalized level?</span>
+          <button class="btn-soft btn-sm" onclick="openQuiz()">Take Quiz</button>
+        </div>`;
+    }
+  }
+
+  const list = WORKOUTS.filter(w => currentWorkoutFilter === 'all' || w.level === currentWorkoutFilter);
+  $('#workoutList').innerHTML = list.map(w => {
+    const isDone = !!doneMap[w.id];
+    const timerBtn = w.sec > 0
+      ? `<button class="btn-soft btn-sm" onclick="loadExerciseTimer(${w.sec}, '${w.name.replace(/'/g, "\\'")}')">⏱ Timer</button>`
+      : '';
+    const matchedCautions = userInjuries
+      .filter(inj => w.cautions && w.cautions[inj])
+      .map(inj => w.cautions[inj]);
+    const cautionHtml = matchedCautions.length
+      ? `<div class="injury-caution"><b>⚠️ Modify / Ingat:</b> ${matchedCautions.join(' ')}</div>`
+      : '';
+    return `
+      <div class="item-card ${isDone ? 'completed' : ''}">
+        <div class="item-top">
+          <div class="item-title">${w.name}</div>
+          <div style="display:flex;gap:4px;align-items:center">
+            ${matchedCautions.length ? '<span class="tag amber">⚠️ Ingat</span>' : ''}
+            <span class="tag ${w.level === 'beginner' ? '' : 'amber'}" style="text-transform:capitalize">${w.level}</span>
+          </div>
+        </div>
+        <p class="item-desc">${w.desc}</p>
+        ${cautionHtml}
+        <div class="item-actions">
+          <span class="tag neutral">${w.sets}</span>
+          <div class="row-gap">
+            ${timerBtn}
+            <button class="${isDone ? 'btn btn-sm' : 'btn-outline btn-sm'}" onclick="toggleWorkoutDone('${w.id}')">
+              ${isDone ? '✓ Tapos na' : 'Mark Done'}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleWorkoutDone(id) {
+  const d = getToday();
+  const next = !d.workouts[id];
+  d.workouts[id] = next;
+  const patch = { workouts: d.workouts };
+  if (next && !d.checks.workout) {
+    d.checks.workout = true;
+    patch.checks = d.checks;
+    showToast('💪 Nice! Na-check na rin ang Exercise sa checklist mo.');
+  } else if (next) {
+    showToast('💪 Ayos! Dagdag lakas yan!');
+  }
+  updateToday(patch);
+}
+
+// Offline Web Audio Beep
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.22, 0.44].forEach(delay => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + 0.18);
+    });
+  } catch {}
+}
+
+let timerTotal = 30;
+let timerLeft = 30;
+let timerInt = null;
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function updateTimerUI() {
+  $('#timerDisplay').textContent = formatTime(timerLeft);
+  const pct = timerTotal > 0 ? (timerLeft / timerTotal) * 100 : 0;
+  $('#timerBarFill').style.width = pct + '%';
+  $('#timerToggleBtn').textContent = timerInt ? '⏸ I-pause' : (timerLeft < timerTotal && timerLeft > 0 ? '▶ Ituloy' : '▶ Simulan');
+  $('#timerStatus').textContent = timerInt ? 'Tumatakbo' : (timerLeft === 0 ? 'Tapos na!' : 'Handa');
+}
+
+function setTimerPreset(sec, label) {
+  stopTimer();
+  timerTotal = sec;
+  timerLeft = sec;
+  $('#timerExerciseName').textContent = label || 'Custom Timer';
+  $$('#timerPresets .preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === sec));
+  updateTimerUI();
+}
+
+function loadExerciseTimer(sec, name) {
+  setTimerPreset(sec, name);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast(`⏱ Timer set: ${formatTime(sec)} (${name})`);
+}
+
+function stopTimer() {
+  if (timerInt) {
+    clearInterval(timerInt);
+    timerInt = null;
+  }
+}
+
+function toggleTimer() {
+  if (timerInt) {
+    stopTimer();
+    updateTimerUI();
+    return;
+  }
+  if (timerLeft <= 0) timerLeft = timerTotal;
+  timerInt = setInterval(() => {
+    timerLeft--;
+    if (timerLeft <= 0) {
+      timerLeft = 0;
+      stopTimer();
+      playBeep();
+      showToast('🔔 Tapos na ang timer! Galing!');
+    }
+    updateTimerUI();
+  }, 1000);
+  updateTimerUI();
+}
+
+function resetTimer() {
+  stopTimer();
+  timerLeft = timerTotal;
+  updateTimerUI();
+}
+
+// Weight Tracker + SVG Sparkline
+function saveWeight() {
+  const v = parseFloat($('#logWeight').value);
+  if (!v || v < 20 || v > 300) {
+    showToast('⚠️ Maglagay ng tamang timbang (kg).');
+    return;
+  }
+  let logs = load('weights') || [];
+  logs.push({ date: todayKey(), kg: Number(v.toFixed(1)) });
+  save('weights', logs);
+  weightSelectedIdx = -1;
+  $('#logWeight').value = '';
+  renderWeights();
+  renderStats();
+  showToast(`⚖️ Naitala ang ${v.toFixed(1)} kg!`);
+}
+
+function deleteWeight(realIdx) {
+  let logs = load('weights') || [];
+  logs.splice(realIdx, 1);
+  save('weights', logs);
+  renderWeights();
+  showToast('Nabura ang entry.');
+}
+
+let weightChartRange = 14; // 7 | 14 | 999
+let weightSelectedIdx = -1;
+
+function setWeightRange(r) {
+  weightChartRange = r;
+  weightSelectedIdx = -1;
+  renderWeights();
+}
+
+function selectWeightPoint(i) {
+  weightSelectedIdx = i;
+  renderWeights();
+}
+
+function toggleWeightGoalForm() {
+  const el = $('#goalInlineForm');
+  if (el) el.classList.toggle('open');
+}
+
+function saveWeightGoal() {
+  const raw = ($('#targetWeightInput')?.value || '').trim();
+  if (!raw) {
+    localStorage.removeItem('tipidfit_weight_goal');
+    renderWeights();
+    showToast('Tinanggal ang target weight.');
+    return;
+  }
+  const v = parseFloat(raw);
+  if (!v || v < 25 || v > 250) {
+    showToast('⚠️ Maglagay ng tamang target weight (kg).');
+    return;
+  }
+  save('tipidfit_weight_goal', Number(v.toFixed(1)));
+  renderWeights();
+  showToast(`🎯 Target weight set: ${v.toFixed(1)} kg!`);
+}
+
+function formatShortDate(iso) {
+  try {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  } catch {
+    return iso.slice(5);
+  }
+}
+
+function smoothCurvePath(coords) {
+  if (coords.length < 2) return '';
+  let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const p0 = coords[i - 1] || coords[i];
+    const p1 = coords[i];
+    const p2 = coords[i + 1];
+    const p3 = coords[i + 2] || p2;
+    const t = 0.22;
+    const cp1x = p1.x + (p2.x - p0.x) * t;
+    const cp1y = p1.y + (p2.y - p0.y) * t;
+    const cp2x = p2.x - (p3.x - p1.x) * t;
+    const cp2y = p2.y - (p3.y - p1.y) * t;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function buildWeightChart(logs) {
+  const pts = logs.slice(-weightChartRange);
+  if (pts.length < 2) return '';
+
+  const goal = load('tipidfit_weight_goal');
+  const activeIdx = (weightSelectedIdx >= 0 && weightSelectedIdx < pts.length) ? weightSelectedIdx : pts.length - 1;
+  const activePt = pts[activeIdx];
+  const prevPt = activeIdx > 0 ? pts[activeIdx - 1] : null;
+  const stepDiff = prevPt ? Number((activePt.kg - prevPt.kg).toFixed(1)) : 0;
+  const stepBadge = prevPt
+    ? `<span class="tag ${stepDiff <= 0 ? '' : 'amber'}" style="font-size:11px;padding:2px 7px">${stepDiff > 0 ? '+' : ''}${stepDiff} kg</span>`
+    : '';
+
+  const vals = pts.map(p => p.kg);
+  if (goal) vals.push(goal);
+  const rawMin = Math.min(...vals);
+  const rawMax = Math.max(...vals);
+  const span = Math.max(rawMax - rawMin, 1.2);
+  const yMin = rawMin - span * 0.22;
+  const yMax = rawMax + span * 0.22;
+
+  const W = 360, H = 168, L = 40, R = 16, T = 22, B = 28;
+  const plotW = W - L - R;
+  const plotH = H - T - B;
+  const yFor = val => T + ((yMax - val) / (yMax - yMin)) * plotH;
+
+  const coords = pts.map((p, i) => ({
+    x: L + (i / (pts.length - 1)) * plotW,
+    y: yFor(p.kg),
+    kg: p.kg,
+    date: p.date
+  }));
+
+  const curveD = smoothCurvePath(coords);
+  const lastC = coords[coords.length - 1];
+  const areaD = `${curveD} L ${lastC.x.toFixed(1)} ${(H - B).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(H - B).toFixed(1)} Z`;
+
+  // 3 horizontal gridlines (top, mid, bottom)
+  const gridVals = [yMax - (yMax - yMin) * 0.12, (yMax + yMin) / 2, yMin + (yMax - yMin) * 0.12];
+  const gridSvg = gridVals.map(v => {
+    const gy = yFor(v).toFixed(1);
+    return `
+      <line x1="${L}" y1="${gy}" x2="${W - R}" y2="${gy}" stroke="var(--border-strong)" stroke-dasharray="3 4" stroke-width="1"/>
+      <text x="${L - 6}" y="${(Number(gy) + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" font-weight="600">${v.toFixed(1)}</text>`;
+  }).join('');
+
+  // Optional Target Goal line
+  let goalSvg = '';
+  let goalToGo = '';
+  if (goal) {
+    const gy = yFor(goal).toFixed(1);
+    const rem = Number((activePt.kg - goal).toFixed(1));
+    goalToGo = rem <= 0 ? '🎉 Goal reached!' : `${rem} kg to goal`;
+    goalSvg = `
+      <line x1="${L}" y1="${gy}" x2="${W - R}" y2="${gy}" stroke="#0ea5e9" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <rect x="${W - R - 64}" y="${(Number(gy) - 16).toFixed(1)}" width="64" height="15" rx="7.5" fill="var(--accent-blue-soft)"/>
+      <text x="${W - R - 32}" y="${(Number(gy) - 5.5).toFixed(1)}" text-anchor="middle" fill="var(--accent-blue)" font-size="9.5" font-weight="800">Goal ${goal}</text>`;
+  }
+
+  // Active point vertical guide
+  const selC = coords[activeIdx];
+  const guideSvg = `<line x1="${selC.x.toFixed(1)}" y1="${T}" x2="${selC.x.toFixed(1)}" y2="${H - B}" stroke="var(--brand)" stroke-opacity="0.35" stroke-dasharray="3 3" stroke-width="1.4"/>`;
+
+  // Points + value labels (show labels above all points when <= 6, or active point only)
+  const ptsSvg = coords.map((c, i) => {
+    const isSel = i === activeIdx;
+    const showVal = isSel || pts.length <= 5;
+    return `
+      <g class="chart-pt" onclick="selectWeightPoint(${i})">
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="15" fill="transparent"/>
+        ${isSel ? `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="9" fill="var(--brand)" fill-opacity="0.18"/>` : ''}
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSel ? '5.2' : '3.8'}" fill="${isSel ? 'var(--brand)' : 'var(--card)'}" stroke="${isSel ? 'var(--card)' : 'var(--brand)'}" stroke-width="2.4"/>
+        ${showVal ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 10).toFixed(1)}" text-anchor="middle" fill="${isSel ? 'var(--brand-dark)' : 'var(--muted)'}" font-size="${isSel ? '10.5' : '9.5'}" font-weight="${isSel ? '800' : '600'}">${c.kg}</text>` : ''}
+      </g>`;
+  }).join('');
+
+  // X-axis date labels (first, middle if >=3, last)
+  const midIdx = Math.floor((pts.length - 1) / 2);
+  const xLabels = `
+    <text x="${L}" y="${H - 6}" text-anchor="start" fill="var(--muted)" font-size="10" font-weight="600">${formatShortDate(pts[0].date)}</text>
+    ${pts.length >= 3 ? `<text x="${coords[midIdx].x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="600">${formatShortDate(pts[midIdx].date)}</text>` : ''}
+    <text x="${W - R}" y="${H - 6}" text-anchor="end" fill="var(--muted)" font-size="10" font-weight="600">${formatShortDate(pts[pts.length - 1].date)}</text>`;
+
+  return `
+    <div class="chart-wrap">
+      <div class="chart-head">
+        <div class="chart-focus">
+          <strong>${activePt.kg} kg</strong>
+          <span>${formatShortDate(activePt.date)}</span>
+          ${stepBadge}
+          ${goalToGo ? `<span style="color:var(--accent-blue);font-weight:700">· ${goalToGo}</span>` : ''}
+        </div>
+        <div class="chart-controls">
+          <button class="chart-pill ${weightChartRange === 7 ? 'active' : ''}" onclick="setWeightRange(7)">7</button>
+          <button class="chart-pill ${weightChartRange === 14 ? 'active' : ''}" onclick="setWeightRange(14)">14</button>
+          <button class="chart-pill ${weightChartRange === 999 ? 'active' : ''}" onclick="setWeightRange(999)">All</button>
+          <button class="chart-pill ${goal ? 'active' : ''}" onclick="toggleWeightGoalForm()" title="Set target weight">🎯 Goal</button>
+        </div>
+      </div>
+
+      <div class="goal-inline" id="goalInlineForm">
+        <input id="targetWeightInput" type="number" step="0.1" value="${goal || ''}" placeholder="Target weight (kg), hal. 60" inputmode="decimal" onkeydown="if(event.key==='Enter')saveWeightGoal()">
+        <button class="btn btn-sm" onclick="saveWeightGoal()">Set</button>
+      </div>
+
+      <svg viewBox="0 0 ${W} ${H}" aria-label="Weight trend chart">
+        <defs>
+          <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#16a34a" stop-opacity="0.30"/>
+            <stop offset="75%" stop-color="#16a34a" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="lineGlow" x="-10%" y="-20%" width="120%" height="160%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#16a34a" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+        ${gridSvg}
+        <path d="${areaD}" fill="url(#wGrad)"/>
+        <path d="${curveD}" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
+        ${goalSvg}
+        ${guideSvg}
+        ${ptsSvg}
+        ${xLabels}
+      </svg>
+    </div>`;
+}
+
+function renderWeights() {
+  const logs = load('weights') || [];
+  if (!logs.length) {
+    $('#weightHistory').innerHTML = '<p class="card-sub" style="margin-top:12px">Wala pang naitala. Simulan mo ngayon para makita ang progress mo!</p>';
+    return;
+  }
+  const last = logs[logs.length - 1].kg;
+  const first = logs[0].kg;
+  const diff = (last - first).toFixed(1);
+  const diffSign = diff > 0 ? '+' : '';
+  const diffColor = diff < 0 ? 'var(--brand-dark)' : (diff > 0 ? 'var(--amber)' : 'var(--text)');
+
+  const recent = logs.map((l, idx) => ({ ...l, idx })).slice(-8).reverse();
+
+  $('#weightHistory').innerHTML = `
+    <div class="weight-summary">
+      <div class="ws-box"><b>${last} kg</b><span>Pinakabago</span></div>
+      <div class="ws-box"><b>${first} kg</b><span>Una</span></div>
+      <div class="ws-box"><b style="color:${diffColor}">${diffSign}${diff} kg</b><span>Pagbabago</span></div>
+    </div>
+    ${buildWeightChart(logs)}
+    <div class="weight-log-list">
+      ${recent.map(l => `
+        <div class="weight-log-row">
+          <span>${l.date}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <b>${l.kg} kg</b>
+            <button class="weight-del" onclick="deleteWeight(${l.idx})" aria-label="Burahin">×</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderStats() {
+  const all = load('tipidfit') || {};
+  const d = getToday();
+  $('#statDays').textContent = Object.keys(all).length;
+  $('#statStreak').textContent = calcStreak();
+  $('#statWater').textContent = d.water;
+  $('#statChecks').textContent = `${Object.values(d.checks || {}).filter(Boolean).length}/${CHECKS.length}`;
+  renderDailyHistory();
+}
+
+let selectedHistDate = todayKey();
+
+function getStorageKB() {
+  let bytes = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+  }
+  return Math.max(1, Math.round(bytes / 1024));
+}
+
+function selectHistoryDate(dateStr) {
+  selectedHistDate = dateStr;
+  renderDailyHistory();
+}
+
+function renderDailyHistory() {
+  const stripEl = $('#histStrip');
+  const detailEl = $('#histDetail');
+  if (!stripEl || !detailEl) return;
+
+  const sizeEl = $('#storageSizeBadge');
+  if (sizeEl) sizeEl.textContent = `💾 ~${getStorageKB()} KB`;
+
+  const allDaily = load('tipidfit') || {};
+  const allWeights = load('weights') || [];
+  const allRoutes = load('tipidfit_routes') || [];
+  const allScans = load('tipidfit_ai_scans') || [];
+
+  // Last 7 days strip (oldest -> today)
+  const days7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const k = todayKey(-i);
+    const dt = new Date();
+    dt.setDate(dt.getDate() - i);
+    const rec = allDaily[k];
+    const chkCount = rec ? Object.values(rec.checks || {}).filter(Boolean).length : 0;
+    const hasActivity = !!(
+      (rec && (rec.water > 0 || chkCount > 0 || Object.values(rec.workouts || {}).some(Boolean))) ||
+      allWeights.some(w => w.date === k) ||
+      allRoutes.some(r => r.date === k) ||
+      allScans.some(s => s.date === k)
+    );
+    days7.push({
+      key: k,
+      dow: dt.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 3),
+      num: dt.getDate(),
+      hasActivity,
+      isFull: chkCount === CHECKS.length
+    });
+  }
+
+  stripEl.innerHTML = days7.map(day => `
+    <button class="hist-day ${selectedHistDate === day.key ? 'selected' : ''}" onclick="selectHistoryDate('${day.key}')">
+      <small>${day.dow}</small>
+      <strong>${day.num}</strong>
+      <span class="hist-dot ${day.isFull ? 'full' : (day.hasActivity ? 'has-data' : '')}"></span>
+    </button>`).join('');
+
+  // Dropdown if there are older dates beyond last 7 days
+  const allDatesSet = new Set([
+    ...Object.keys(allDaily),
+    ...allWeights.map(w => w.date),
+    ...allRoutes.map(r => r.date),
+    ...allScans.map(s => s.date)
+  ]);
+  const recentKeys = new Set(days7.map(d => d.key));
+  const olderDates = [...allDatesSet].filter(k => !recentKeys.has(k)).sort().reverse();
+  const olderWrap = $('#histOlderWrap');
+  if (olderWrap) {
+    if (olderDates.length) {
+      olderWrap.innerHTML = `
+        <select onchange="if(this.value)selectHistoryDate(this.value)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-strong);background:var(--card-subtle);color:var(--text);font-size:13px">
+          <option value="">📅 Mas lumang petsa (${olderDates.length} saved)...</option>
+          ${olderDates.map(k => `<option value="${k}" ${selectedHistDate === k ? 'selected' : ''}>${k}</option>`).join('')}
+        </select>`;
+    } else {
+      olderWrap.innerHTML = '';
+    }
+  }
+
+  // Render breakdown for selectedHistDate
+  const dk = selectedHistDate;
+  const rec = allDaily[dk] || { checks: {}, water: 0, workouts: {} };
+  const doneChecks = CHECKS.filter(c => rec.checks && rec.checks[c.id]);
+  const doneWorkouts = WORKOUTS.filter(w => rec.workouts && rec.workouts[w.id]);
+  const dayWeights = allWeights.filter(w => w.date === dk);
+  const dayRoutes = allRoutes.filter(r => r.date === dk);
+  const dayScans = allScans.filter(s => s.date === dk);
+
+  const isToday = dk === todayKey();
+  const prettyDate = (() => {
+    try {
+      const [y, m, d] = dk.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('tl-PH', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    } catch { return dk; }
+  })();
+
+  const hasAnything = rec.water > 0 || doneChecks.length || doneWorkouts.length || dayWeights.length || dayRoutes.length || dayScans.length;
+
+  detailEl.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div style="font-size:14px;font-weight:800;text-transform:capitalize">${prettyDate}</div>
+      ${isToday ? '<span class="tag">Ngayon</span>' : `<span class="tag neutral">${dk}</span>`}
+    </div>
+    ${!hasAnything
+      ? '<p class="card-sub" style="margin-top:8px">Walang naitalang activity sa petsang ito.</p>'
+      : `
+        <div class="hist-mini-grid">
+          <div class="hist-mini"><b>${rec.water || 0}/8</b><span>Tubig</span></div>
+          <div class="hist-mini"><b>${doneChecks.length}/${CHECKS.length}</b><span>Checklist</span></div>
+          <div class="hist-mini"><b>${doneWorkouts.length + dayRoutes.length}</b><span>Activities</span></div>
+        </div>
+        <div class="hist-block">
+          <div class="hist-block-title">Daily Checklist</div>
+          <div class="hist-chips">
+            ${CHECKS.map(c => {
+              const ok = !!(rec.checks && rec.checks[c.id]);
+              return `<span class="tag ${ok ? '' : 'neutral'}" style="opacity:${ok ? '1' : '0.55'}">${ok ? '✓' : '○'} ${c.emoji} ${c.label.split(' (')[0]}</span>`;
+            }).join('')}
+          </div>
+        </div>
+        ${doneWorkouts.length ? `
+          <div class="hist-block">
+            <div class="hist-block-title">Home Workouts Done</div>
+            <div class="hist-chips">${doneWorkouts.map(w => `<span class="tag">${w.name}</span>`).join('')}</div>
+          </div>` : ''}
+        ${dayWeights.length ? `
+          <div class="hist-block">
+            <div class="hist-block-title">Timbang Logged</div>
+            <div class="hist-chips">${dayWeights.map(w => `<span class="tag blue">⚖️ ${w.kg} kg</span>`).join('')}</div>
+          </div>` : ''}
+        ${dayRoutes.length ? `
+          <div class="hist-block">
+            <div class="hist-block-title">Lakad / Jogging Routes</div>
+            <div class="hist-chips">${dayRoutes.map(r => `<span class="tag">🗺️ ${r.mode === 'jog' ? 'Jog' : 'Lakad'} · ${r.distKm} km · ${r.kcal} kcal</span>`).join('')}</div>
+          </div>` : ''}
+        ${dayScans.length ? `
+          <div class="hist-block">
+            <div class="hist-block-title">AI Camera Scans</div>
+            <div class="hist-chips">${dayScans.map(s => `<span class="tag amber">${s.mode === 'food' ? '🍽️' : '🧍'} ${s.title}</span>`).join('')}</div>
+          </div>` : ''}
+      `}`;
+}
+
+function exportBackup() {
+  const keys = ['tipidfit', 'weights', 'tipidfit_weight_goal', 'tipidfit_assessment', 'tipidfit_grocery', 'tipidfit_bmi', 'tipidfit_routes', 'tipidfit_ai_scans'];
+  const dump = { app: 'TipidFit PH', exportedAt: todayKey(), data: {} };
+  keys.forEach(k => {
+    const val = localStorage.getItem(k);
+    if (val !== null) dump.data[k] = val;
+  });
+  const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `tipidfit-backup-${todayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('⬇️ Na-download ang backup file!');
+}
+
+function importBackup(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !parsed.data) throw new Error('Invalid backup');
+      Object.entries(parsed.data).forEach(([k, v]) => localStorage.setItem(k, v));
+      showToast('✅ Na-restore ang backup! Nagre-reload...');
+      setTimeout(() => location.reload(), 600);
+    } catch {
+      showToast('⚠️ Hindi valid ang backup file.');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function askResetToday() {
+  openModal(
+    'I-reset ang Ngayon?',
+    'Mabubura ang checklist, baso ng tubig, at workout marks mo para sa araw na ito.',
+    'Oo, i-reset',
+    false,
+    () => {
+      let all = load('tipidfit') || {};
+      all[todayKey()] = { checks: {}, water: 0, workouts: {} };
+      save('tipidfit', all);
+      renderHome();
+      renderWorkouts();
+      renderStats();
+      showToast('Na-reset na ang progress ngayong araw.');
+    }
+  );
+}
+
+function askResetAll() {
+  openModal(
+    'Burahin Lahat ng Data?',
+    'Mawawala lahat ng timbang logs, checklist history, at grocery list. Hindi na ito maibabalik.',
+    'Burahin Lahat',
+    true,
+    () => {
+      localStorage.clear();
+      location.reload();
+    }
+  );
+}
+
+// Navigation
+function show(id, btn) {
+  $$('.view').forEach(v => v.classList.remove('active', 'animating'));
+  $$('.nav-btn').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById(id);
+  target.classList.add('active', 'animating');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (id === 'home') showTip();
+  if (id === 'tracker') renderDailyHistory();
+  if (id === 'workout' && $('#workoutMapPane')?.classList.contains('active')) {
+    initActivityMap();
+    setTimeout(() => activityMap && activityMap.invalidateSize(), 60);
+  }
+}
+
+// ==========================================
+// LIVE JOGGING & WALKING MAP (Leaflet + GPS)
+// ==========================================
+let activityMap = null;
+let mapTileLayer = null;
+let userMarker = null;
+let accuracyCircle = null;
+let routePolyline = null;
+let startPinMarker = null;
+let replayLayerGroup = null;
+
+let actMode = 'walk'; // 'walk' | 'jog'
+let trackState = 'idle'; // 'idle' | 'recording' | 'paused'
+let isDemoMode = false;
+let geoWatchId = null;
+let demoInterval = null;
+let clockInterval = null;
+let wakeLockRef = null;
+
+let routePoints = []; // [[lat, lng], ...]
+let totalDistKm = 0;
+let elapsedSec = 0;
+let lastTickMs = 0;
+
+// Sample loop around Quezon Memorial Circle, QC (used for Demo Route)
+const DEMO_LOOP = [
+  [14.65120, 121.04930], [14.65165, 121.04985], [14.65210, 121.05015],
+  [14.65255, 121.05005], [14.65290, 121.04965], [14.65305, 121.04905],
+  [14.65290, 121.04845], [14.65250, 121.04805], [14.65195, 121.04795],
+  [14.65145, 121.04820], [14.65115, 121.04870], [14.65120, 121.04930]
+];
+let demoCursor = 0;
+
+function switchWorkoutTab(tab) {
+  const isMap = tab === 'map';
+  $('#segHomeBtn').classList.toggle('active', !isMap);
+  $('#segMapBtn').classList.toggle('active', isMap);
+  $('#workoutHomePane').classList.toggle('active', !isMap);
+  $('#workoutMapPane').classList.toggle('active', isMap);
+  if (isMap) {
+    initActivityMap();
+    setTimeout(() => {
+      if (activityMap) activityMap.invalidateSize();
+    }, 60);
+    renderRoutesHistory();
+  }
+}
+
+function updateMapTiles() {
+  if (!activityMap || typeof L === 'undefined') return;
+  if (mapTileLayer) return; // OSM tiles adapt to dark mode via CSS filter
+  mapTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(activityMap);
+}
+
+function initActivityMap() {
+  if (activityMap || typeof L === 'undefined') return;
+  activityMap = L.map('activityMap', {
+    center: [14.6514, 121.0493],
+    zoom: 16,
+    zoomControl: true
+  });
+  updateMapTiles();
+  routePolyline = L.polyline([], {
+    color: '#16a34a',
+    weight: 5,
+    opacity: 0.92,
+    lineJoin: 'round'
+  }).addTo(activityMap);
+  replayLayerGroup = L.layerGroup().addTo(activityMap);
+  locateMe(false);
+}
+
+function toggleMapExpand() {
+  const shell = $('#mapShell');
+  const expanded = shell.classList.toggle('expanded');
+  $('#mapExpandBtn').textContent = expanded ? '✕' : '⛶';
+  setTimeout(() => activityMap && activityMap.invalidateSize(), 260);
+}
+
+function setActivityMode(mode) {
+  if (trackState !== 'idle') {
+    showToast('I-save muna ang kasalukuyang activity bago magpalit ng mode.');
+    return;
+  }
+  actMode = mode;
+  $('#modeWalkBtn').classList.toggle('active', mode === 'walk');
+  $('#modeJogBtn').classList.toggle('active', mode === 'jog');
+  $('#trackStartBtn').textContent = mode === 'walk' ? '▶ Simulan ang Lakad' : '▶ Simulan ang Jogging';
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getUserWeightKg() {
+  const logs = load('weights') || [];
+  if (logs.length) return logs[logs.length - 1].kg;
+  const bmi = load('tipidfit_bmi');
+  if (bmi && bmi.w) return bmi.w;
+  return 62;
+}
+
+function formatClock(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function formatPace(distKm, sec) {
+  if (distKm < 0.02 || sec < 2) return '--:-- /km';
+  const paceSec = Math.round(sec / distKm);
+  if (paceSec > 3599) return '--:-- /km';
+  const m = Math.floor(paceSec / 60);
+  const s = paceSec % 60;
+  return `${m}:${String(s).padStart(2, '0')} /km`;
+}
+
+function estimateCalories(distKm, mode) {
+  const kg = getUserWeightKg();
+  // Walking ~0.55 kcal/kg/km, Jogging ~0.95 kcal/kg/km
+  const factor = mode === 'jog' ? 0.95 : 0.55;
+  return Math.round(distKm * kg * factor);
+}
+
+function updateHud() {
+  $('#hudDist').textContent = `${totalDistKm.toFixed(2)} km`;
+  $('#hudTime').textContent = formatClock(elapsedSec);
+  $('#hudPace').textContent = formatPace(totalDistKm, elapsedSec);
+  $('#hudKcal').textContent = `${estimateCalories(totalDistKm, actMode)} kcal`;
+}
+
+function placeLiveMarker(lat, lng, acc) {
+  if (!activityMap || typeof L === 'undefined') return;
+  const pos = [lat, lng];
+  if (!userMarker) {
+    const icon = L.divIcon({ className: '', html: '<div class="live-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+    userMarker = L.marker(pos, { icon, zIndexOffset: 500 }).addTo(activityMap);
+  } else {
+    userMarker.setLatLng(pos);
+  }
+  if (acc && acc < 120) {
+    if (!accuracyCircle) {
+      accuracyCircle = L.circle(pos, { radius: acc, color: '#16a34a', fillColor: '#16a34a', fillOpacity: 0.12, weight: 1 }).addTo(activityMap);
+    } else {
+      accuracyCircle.setLatLng(pos).setRadius(acc);
+    }
+  }
+}
+
+function locateMe(showFeedback) {
+  if (!navigator.geolocation) {
+    if (showFeedback) showToast('⚠️ Walang GPS support sa browser na ito. Subukan ang Demo Route.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const { latitude, longitude, accuracy } = pos.coords;
+      initActivityMap();
+      placeLiveMarker(latitude, longitude, accuracy);
+      activityMap.setView([latitude, longitude], 17, { animate: true });
+      $('#gpsHintText').textContent = `GPS ok (±${Math.round(accuracy)}m)`;
+      if (showFeedback) showToast('📍 Nahanap ang lokasyon mo!');
+    },
+    err => {
+      if (showFeedback) {
+        showToast('⚠️ I-allow ang Location permission o gamitin ang Demo Route.');
+      }
+      $('#gpsHintText').textContent = 'Walang GPS signal — pwede ang Demo Route.';
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+  );
+}
+
+function pushRoutePoint(lat, lng, acc) {
+  // Ignore noisy readings during real GPS
+  if (!isDemoMode && acc && acc > 40) return;
+
+  placeLiveMarker(lat, lng, acc);
+  if (routePoints.length > 0) {
+    const prev = routePoints[routePoints.length - 1];
+    const dKm = haversineKm(prev[0], prev[1], lat, lng);
+    if (!isDemoMode && dKm < 0.003) return; // < 3m jitter filter
+    totalDistKm += dKm;
+  } else {
+    const startIcon = L.divIcon({ className: '', html: '<div class="pin-dot" style="background:#16a34a"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+    if (startPinMarker) activityMap.removeLayer(startPinMarker);
+    startPinMarker = L.marker([lat, lng], { icon: startIcon }).addTo(activityMap);
+  }
+  routePoints.push([lat, lng]);
+  routePolyline.setLatLngs(routePoints);
+  activityMap.panTo([lat, lng], { animate: true });
+  updateHud();
+}
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) wakeLockRef = await navigator.wakeLock.request('screen');
+  } catch {}
+}
+function releaseWakeLock() {
+  try { if (wakeLockRef) { wakeLockRef.release(); wakeLockRef = null; } } catch {}
+}
+
+function startClock() {
+  lastTickMs = Date.now();
+  clearInterval(clockInterval);
+  clockInterval = setInterval(() => {
+    const now = Date.now();
+    const diff = Math.floor((now - lastTickMs) / 1000);
+    if (diff >= 1) {
+      elapsedSec += diff;
+      lastTickMs = now;
+      updateHud();
+    }
+  }, 500);
+}
+
+function stopWatchers() {
+  if (geoWatchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(geoWatchId);
+    geoWatchId = null;
+  }
+  if (demoInterval) {
+    clearInterval(demoInterval);
+    demoInterval = null;
+  }
+  clearInterval(clockInterval);
+  clockInterval = null;
+  releaseWakeLock();
+}
+
+function startGpsWatch() {
+  if (!navigator.geolocation) {
+    showToast('⚠️ Walang GPS sa device — gamitin ang Demo Route.');
+    return false;
+  }
+  geoWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      const { latitude, longitude, accuracy } = pos.coords;
+      $('#gpsHintText').textContent = `Live GPS (±${Math.round(accuracy)}m)`;
+      pushRoutePoint(latitude, longitude, accuracy);
+    },
+    err => {
+      $('#gpsHintText').textContent = 'Hindi ma-access ang GPS. I-check ang Location permission.';
+      showToast('⚠️ GPS error — i-check ang Location settings.');
+    },
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+  );
+  return true;
+}
+
+function startDemoWatch() {
+  demoInterval = setInterval(() => {
+    const pt = DEMO_LOOP[demoCursor % DEMO_LOOP.length];
+    demoCursor++;
+    pushRoutePoint(pt[0], pt[1], 8);
+  }, 1400);
+}
+
+function updateTrackButtons() {
+  const startBtn = $('#trackStartBtn');
+  const stopBtn = $('#trackStopBtn');
+  const badge = $('#gpsStatusBadge');
+  if (trackState === 'recording') {
+    startBtn.textContent = '⏸ I-pause';
+    stopBtn.style.display = 'inline-flex';
+    badge.textContent = isDemoMode ? '🔴 Demo Live' : '🔴 Live GPS';
+    badge.classList.add('recording');
+  } else if (trackState === 'paused') {
+    startBtn.textContent = '▶ Ituloy';
+    stopBtn.style.display = 'inline-flex';
+    badge.textContent = 'Paused';
+    badge.classList.remove('recording');
+  } else {
+    startBtn.textContent = actMode === 'walk' ? '▶ Simulan ang Lakad' : '▶ Simulan ang Jogging';
+    stopBtn.style.display = 'none';
+    badge.textContent = 'Handa';
+    badge.classList.remove('recording');
+  }
+}
+
+function clearActiveMapRoute() {
+  routePoints = [];
+  totalDistKm = 0;
+  elapsedSec = 0;
+  if (routePolyline) routePolyline.setLatLngs([]);
+  if (startPinMarker && activityMap) { activityMap.removeLayer(startPinMarker); startPinMarker = null; }
+  if (replayLayerGroup) replayLayerGroup.clearLayers();
+  updateHud();
+}
+
+function toggleTracking() {
+  initActivityMap();
+  if (trackState === 'idle') {
+    isDemoMode = false;
+    clearActiveMapRoute();
+    if (!startGpsWatch()) return;
+    trackState = 'recording';
+    startClock();
+    requestWakeLock();
+    updateTrackButtons();
+    showToast(actMode === 'walk' ? '🚶 Live lakad tracking started!' : '🏃 Live jogging tracking started!');
+  } else if (trackState === 'recording') {
+    stopWatchers();
+    trackState = 'paused';
+    updateTrackButtons();
+    showToast('⏸ Naka-pause ang tracking.');
+  } else if (trackState === 'paused') {
+    if (isDemoMode) startDemoWatch();
+    else if (!startGpsWatch()) return;
+    trackState = 'recording';
+    startClock();
+    requestWakeLock();
+    updateTrackButtons();
+    showToast('▶ Tuloy ang tracking!');
+  }
+}
+
+function toggleDemoRoute() {
+  initActivityMap();
+  if (trackState !== 'idle') {
+    showToast('I-save o tapusin muna ang kasalukuyang tracking.');
+    return;
+  }
+  isDemoMode = true;
+  demoCursor = 0;
+  clearActiveMapRoute();
+  activityMap.setView(DEMO_LOOP[0], 17, { animate: true });
+  pushRoutePoint(DEMO_LOOP[0][0], DEMO_LOOP[0][1], 8);
+  demoCursor = 1;
+  trackState = 'recording';
+  startClock();
+  startDemoWatch();
+  updateTrackButtons();
+  $('#gpsHintText').textContent = 'Demo mode: Quezon Memorial Circle loop';
+  showToast('🧪 Demo live route started!');
+}
+
+function stopAndSaveTracking() {
+  stopWatchers();
+  const savedDist = Number(totalDistKm.toFixed(2));
+  const savedSec = elapsedSec;
+  const savedKcal = estimateCalories(savedDist, actMode);
+  const savedPace = formatPace(savedDist, savedSec);
+  const pts = routePoints.slice();
+
+  trackState = 'idle';
+  const wasDemo = isDemoMode;
+  isDemoMode = false;
+  updateTrackButtons();
+
+  if (savedSec < 3 && savedDist < 0.01) {
+    clearActiveMapRoute();
+    showToast('Masyadong maikli — hindi na-save.');
+    return;
+  }
+
+  const routes = load('tipidfit_routes') || [];
+  routes.unshift({
+    id: 'r_' + Date.now(),
+    date: todayKey(),
+    time: new Date().toLocaleTimeString('tl-PH', { hour: '2-digit', minute: '2-digit' }),
+    mode: actMode,
+    demo: wasDemo,
+    distKm: savedDist,
+    sec: savedSec,
+    pace: savedPace,
+    kcal: savedKcal,
+    points: pts
+  });
+  save('tipidfit_routes', routes.slice(0, 25));
+
+  // Auto-check daily checklist items
+  const d = getToday();
+  const patch = {};
+  let checkedNote = '';
+  if (!d.checks.move) {
+    d.checks.move = true;
+    patch.checks = d.checks;
+    checkedNote = ' Na-check ang Lakad/Galaw sa checklist!';
+  }
+  if (actMode === 'jog' && !d.checks.workout) {
+    d.checks.workout = true;
+    patch.checks = d.checks;
+  }
+  if (patch.checks) updateToday(patch);
+
+  renderRoutesHistory();
+  showToast(`✅ Na-save (${savedDist.toFixed(2)} km · ${savedKcal} kcal)!${checkedNote}`);
+}
+
+function viewSavedRoute(id) {
+  const routes = load('tipidfit_routes') || [];
+  const r = routes.find(x => x.id === id);
+  if (!r || !r.points || !r.points.length) {
+    showToast('Walang GPS points ang route na ito.');
+    return;
+  }
+  initActivityMap();
+  if (replayLayerGroup) replayLayerGroup.clearLayers();
+  const line = L.polyline(r.points, { color: '#0ea5e9', weight: 5, opacity: 0.92 }).addTo(replayLayerGroup);
+  const sIcon = L.divIcon({ className: '', html: '<div class="pin-dot" style="background:#16a34a"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+  const eIcon = L.divIcon({ className: '', html: '<div class="pin-dot" style="background:#ef4444"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+  L.marker(r.points[0], { icon: sIcon }).addTo(replayLayerGroup);
+  L.marker(r.points[r.points.length - 1], { icon: eIcon }).addTo(replayLayerGroup);
+  activityMap.fitBounds(line.getBounds(), { padding: [26, 26] });
+  $('#mapShell').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  showToast(`🗺️ ${r.mode === 'jog' ? 'Jogging' : 'Lakad'}: ${r.distKm.toFixed(2)} km (${r.date})`);
+}
+
+function deleteSavedRoute(id) {
+  const routes = (load('tipidfit_routes') || []).filter(r => r.id !== id);
+  save('tipidfit_routes', routes);
+  renderRoutesHistory();
+  showToast('Nabura ang activity.');
+}
+
+function renderRoutesHistory() {
+  const el = $('#routesHistoryList');
+  if (!el) return;
+  const routes = load('tipidfit_routes') || [];
+  $('#routesCountBadge').textContent = `${routes.length} saved`;
+  if (!routes.length) {
+    el.innerHTML = '<p class="card-sub">Wala pang naka-save na lakad o jogging. Pindutin ang <b>Simulan</b> o <b>🧪 Demo Route</b> para subukan!</p>';
+    return;
+  }
+  el.innerHTML = routes.map(r => `
+    <div class="route-row">
+      <div>
+        <div style="font-weight:750;font-size:14px">
+          ${r.mode === 'jog' ? '🏃 Jogging' : '🚶 Lakad'} · ${r.distKm.toFixed(2)} km ${r.demo ? '<span class="tag neutral" style="font-size:10px;padding:2px 6px">Demo</span>' : ''}
+        </div>
+        <div class="route-meta">${r.date} ${r.time || ''} · ${formatClock(r.sec)} · ${r.pace} · ${r.kcal} kcal</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <button class="btn-soft btn-sm" onclick="viewSavedRoute('${r.id}')">🗺️ Tingnan</button>
+        <button class="weight-del" onclick="deleteSavedRoute('${r.id}')" aria-label="Burahin">×</button>
+      </div>
+    </div>`).join('');
+}
+
+// ==========================================
+// AI CAMERA ANALYZER (FOOD & BODY - VERCEL PROXY)
+// ==========================================
+const TIPIDFIT_API_URL = (location.protocol === 'https:' && location.hostname.endsWith('vercel.app'))
+  ? '/api/analyze'
+  : 'https://tipidfit-ph.vercel.app/api/analyze';
+let aiCamMode = 'food'; // 'food' | 'body'
+const aiDraft = {
+  food: { base64: '', dataUrl: '', thumbUrl: '', result: null },
+  body: { base64: '', dataUrl: '', thumbUrl: '', result: null }
+};
+let aiBusy = false;
+
+function getGeminiKey() {
+  return 'proxy';
+}
+
+function openAiCam(mode = 'food') {
+  setAiCamMode(mode);
+  $('#aiCamBackdrop').classList.add('open');
+}
+
+function closeAiCam() {
+  $('#aiCamBackdrop').classList.remove('open');
+}
+
+function setAiCamMode(mode) {
+  aiCamMode = mode;
+  $('#aiModeFoodBtn').classList.toggle('active', mode === 'food');
+  $('#aiModeBodyBtn').classList.toggle('active', mode === 'body');
+  $('#aiDropEmoji').textContent = mode === 'food' ? '🍽️' : '🧍';
+  $('#aiModeHint').textContent = mode === 'food'
+    ? 'Kumuha ng litrato ng pagkain mo para ma-estimate ng AI ang calories, protein, at healthy Pinoy tip.'
+    : 'Kumuha ng body progress photo para sa supportive posture & fitness tips. Private: hindi naka-save sa server.';
+
+  const cur = aiDraft[mode];
+  if (cur.dataUrl) {
+    $('#aiPreviewImg').src = cur.dataUrl;
+    $('#aiEmptyPrompt').style.display = 'none';
+    $('#aiPreviewWrap').style.display = 'block';
+  } else {
+    $('#aiPreviewImg').removeAttribute('src');
+    $('#aiEmptyPrompt').style.display = 'block';
+    $('#aiPreviewWrap').style.display = 'none';
+  }
+
+  if (cur.result) renderAiResult(mode, cur.result);
+  else $('#aiResultWrap').innerHTML = '';
+
+  renderAiHistory();
+}
+
+function compressImageFile(file, maxSide = 640, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Hindi mabasa ang larawan.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+        // Small thumbnail for local history
+        const tScale = Math.min(1, 120 / Math.max(img.width, img.height));
+        const tc = document.createElement('canvas');
+        tc.width = Math.round(img.width * tScale);
+        tc.height = Math.round(img.height * tScale);
+        tc.getContext('2d').drawImage(img, 0, 0, tc.width, tc.height);
+        const thumbUrl = tc.toDataURL('image/jpeg', 0.55);
+
+        resolve({ dataUrl, base64: dataUrl.split(',')[1], thumbUrl });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleAiFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const targetMode = aiCamMode;
+  try {
+    const { dataUrl, base64, thumbUrl } = await compressImageFile(file);
+    aiDraft[targetMode] = { base64, dataUrl, thumbUrl, result: null };
+    if (aiCamMode === targetMode) {
+      $('#aiPreviewImg').src = dataUrl;
+      $('#aiEmptyPrompt').style.display = 'none';
+      $('#aiPreviewWrap').style.display = 'block';
+      $('#aiResultWrap').innerHTML = '';
+    }
+    showToast(targetMode === 'food' ? '🍽️ Handa na ang Food photo!' : '🧍 Handa na ang Body photo!');
+  } catch (e) {
+    showToast('⚠️ Hindi mabasa ang larawan.');
+  }
+  input.value = '';
+}
+
+function buildAiPrompt(mode) {
+  const profile = getAssessment();
+  const goalCtx = profile ? `Goal: ${profile.goal}, activity: ${profile.activity}.` : '';
+  if (mode === 'food') {
+    return `TipidFit PH Filipino budget-diet assistant. ${goalCtx}
+First check if the image actually shows food or a drink. If NOT food/drink, return {"isValid":false,"mismatchMsg":"Hindi ito mukhang pagkain. Kumuha ng litrato ng pagkain dito sa Food Scan."}.
+If it IS food/drink, respond ONLY with compact JSON:
+{"isValid":true,"title":"Short dish name (Taglish)","calories":"~420 kcal","protein":"18g","carbs":"48g","fat":"14g","score":8,"rating":"Healthy | Moderate | Hinay-hinay","summary":"1-2 short Taglish sentences on dish & portion.","tip":"1 practical Pinoy budget nutrition tip."}`;
+  }
+  return `TipidFit PH supportive Filipino home-fitness coach. ${goalCtx}
+First check if the image actually shows a human person/body/posture. If it shows food, objects, or NOT a person, return {"isValid":false,"mismatchMsg":"Hindi ito body photo. Kung pagkain ito, lumipat sa 🍽️ Food Scan."}.
+If it IS a person, respond ONLY with compact JSON (supportive, non-medical):
+{"isValid":true,"title":"Short fitness/posture focus (Taglish)","rating":"Fitness Estimate","summary":"1-2 supportive Taglish sentences on posture & starting point.","tips":["Home workout tip 1","Budget Pinoy diet tip 2","Posture/daily habit tip 3"]}`;
+}
+
+async function fetchWithTimeout(url, options, ms = 15000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
+async function callGeminiVision(_apiKey, base64, prompt) {
+  const res = await fetchWithTimeout(TIPIDFIT_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ base64, prompt })
+  }, 25000);
+  const data = await res.json().catch(() => ({}));
+  if (res.ok && !data.error) return data;
+  throw new Error(data.error || `HTTP ${res.status}`);
+}
+
+function getDemoAiResult(mode) {
+  if (mode === 'food') {
+    return {
+      isValid: true,
+      isDemo: true,
+      title: 'Kanin + Itlog + Ginisang Gulay (Sample)',
+      calories: '~390 kcal',
+      protein: '16g',
+      carbs: '48g',
+      fat: '12g',
+      score: 8,
+      rating: 'Healthy',
+      summary: 'Balanseng Pinoy meal na may protein mula sa itlog at fiber mula sa gulay.',
+      tip: 'Panatilihing 1/2–1 cup ang kanin at unahin kainin ang gulay para mas mabilis mabusog!'
+    };
+  }
+  return {
+    isValid: true,
+    isDemo: true,
+    title: 'Posture & Core Strength Focus (Sample)',
+    rating: 'Fitness Estimate',
+    summary: 'Magandang panimula para sa consistency at lakas ng katawan!',
+    tips: [
+      '💪 Simulan sa 3×30s Plank (Tuhod) at Wall Push-up para sa upper-body at core stability.',
+      '🍚 Dagdagan ang murang protein (itlog, tokwa, monggo, sardinas) habang nagpapalakas.',
+      '🚶 Maglakad ng 20–30 min araw-araw at mag-unat ng balikat kada oras kung laging nakaupo.'
+    ]
+  };
+}
+
+function renderAiResult(mode, res) {
+  if (res && res.isValid === false) {
+    const otherMode = mode === 'food' ? 'body' : 'food';
+    const otherLabel = mode === 'food' ? '🧍 Lumipat sa Body Scan' : '🍽️ Lumipat sa Food Scan';
+    $('#aiResultWrap').innerHTML = `
+      <div class="injury-caution" style="margin-top:12px;padding:12px">
+        <div style="font-weight:800;margin-bottom:4px">⚠️ Maling kategorya ng litrato</div>
+        <p class="card-sub" style="color:var(--text-2);margin-bottom:10px">${res.mismatchMsg || 'Pakisiguro na tugma ang litrato sa napiling scan mode.'}</p>
+        <button class="btn-soft btn-sm" onclick="setAiCamMode('${otherMode}')">${otherLabel}</button>
+      </div>`;
+    return;
+  }
+
+  if (mode === 'food') {
+    const scoreTag = (res.score >= 7) ? 'tag' : (res.score >= 5 ? 'tag amber' : 'tag red');
+    $('#aiResultWrap').innerHTML = `
+      <div class="ai-result-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div style="font-size:15.5px;font-weight:800">${res.title || 'Pagkain'}</div>
+          <span class="${scoreTag}">${res.rating || 'Analyzed'}${res.score ? ` · ${res.score}/10` : ''}</span>
+        </div>
+        <div class="macro-grid">
+          <div class="macro-box"><b>${res.calories || '—'}</b><span>Calories</span></div>
+          <div class="macro-box"><b>${res.protein || '—'}</b><span>Protein</span></div>
+          <div class="macro-box"><b>${res.carbs || '—'}</b><span>Carbs</span></div>
+          <div class="macro-box"><b>${res.fat || '—'}</b><span>Fat</span></div>
+        </div>
+        <p class="card-sub" style="color:var(--text-2);margin-bottom:8px">${res.summary || ''}</p>
+        ${res.tip ? `<div class="plan-note" style="margin-bottom:0"><b>💡 TipidFit Tip:</b> ${res.tip}</div>` : ''}
+      </div>`;
+  } else {
+    const tipsList = Array.isArray(res.tips) ? res.tips : [];
+    $('#aiResultWrap').innerHTML = `
+      <div class="ai-result-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div style="font-size:15.5px;font-weight:800">${res.title || 'Fitness Observation'}</div>
+          <span class="tag blue">${res.rating || 'Body Scan'}</span>
+        </div>
+        <p class="card-sub" style="color:var(--text-2);margin:8px 0 10px">${res.summary || ''}</p>
+        <ul class="clean-list">
+          ${tipsList.map(t => `<li><span class="li-ico">•</span><span>${t}</span></li>`).join('')}
+        </ul>
+        <p class="card-sub" style="margin-top:10px;font-size:11.5px">⚠️ Gabay pang-fitness lang ito at hindi medical diagnosis.</p>
+      </div>`;
+  }
+}
+
+async function runAiAnalysis() {
+  if (aiBusy) return;
+  const mode = aiCamMode;
+  const cur = aiDraft[mode];
+  const apiKey = getGeminiKey();
+
+  if (!cur.base64 && apiKey) {
+    showToast(mode === 'food' ? '🍽️ Kumuha o pumili muna ng food photo.' : '🧍 Kumuha o pumili muna ng body photo.');
+    return;
+  }
+
+  aiBusy = true;
+  const btn = $('#aiAnalyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Nag-a-analyze ang AI...';
+
+  try {
+    let result;
+    if (!apiKey) {
+      await new Promise(r => setTimeout(r, 450));
+      result = getDemoAiResult(mode);
+    } else {
+      result = await callGeminiVision(apiKey, cur.base64, buildAiPrompt(mode));
+    }
+
+    aiDraft[mode].result = result;
+    if (aiCamMode === mode) renderAiResult(mode, result);
+
+    if (result.isValid !== false) {
+      const scans = load('tipidfit_ai_scans') || [];
+      scans.unshift({
+        id: 's_' + Date.now(),
+        date: todayKey(),
+        mode,
+        title: result.title || (mode === 'food' ? 'Food Scan' : 'Body Scan'),
+        meta: mode === 'food' ? `${result.calories || ''} · ${result.protein || ''} protein` : (result.rating || 'Body Progress'),
+        thumb: cur.thumbUrl || '',
+        result
+      });
+      save('tipidfit_ai_scans', scans.slice(0, 20));
+      renderAiHistory();
+      showToast('✨ Tapos na ang AI analysis!');
+    }
+  } catch (err) {
+    if (aiCamMode === mode) {
+      $('#aiResultWrap').innerHTML = `
+        <div class="callout-red" style="margin-top:12px">
+          <h3>⚠️ Hindi ma-analyze</h3>
+          <p class="card-sub" style="color:var(--text-2)">${err.message || 'Check internet connection.'}</p>
+        </div>`;
+    }
+  } finally {
+    aiBusy = false;
+    btn.disabled = false;
+    btn.innerHTML = '✨ I-analyze gamit ang AI';
+  }
+}
+
+function viewSavedScan(id) {
+  const scans = load('tipidfit_ai_scans') || [];
+  const s = scans.find(x => x.id === id);
+  if (!s) return;
+  aiDraft[s.mode] = {
+    base64: '',
+    dataUrl: s.thumb || '',
+    thumbUrl: s.thumb || '',
+    result: s.result
+  };
+  setAiCamMode(s.mode);
+}
+
+function deleteSavedScan(id) {
+  const scans = (load('tipidfit_ai_scans') || []).filter(x => x.id !== id);
+  save('tipidfit_ai_scans', scans);
+  renderAiHistory();
+}
+
+function renderAiHistory() {
+  const wrap = $('#aiHistoryWrap');
+  if (!wrap) return;
+  const scans = (load('tipidfit_ai_scans') || []).filter(s => s.mode === aiCamMode);
+  if (!scans.length) {
+    wrap.innerHTML = '';
+    return;
+  }
+  const heading = aiCamMode === 'food' ? `Recent Food Scans (${scans.length})` : `Recent Body Scans (${scans.length})`;
+  wrap.innerHTML = `
+    <div style="font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em">${heading}</div>
+    ${scans.slice(0, 5).map(s => `
+      <div class="scan-hist-item">
+        ${s.thumb ? `<img class="scan-thumb" src="${s.thumb}" alt="">` : `<div class="scan-thumb" style="display:grid;place-items:center;font-size:20px">${s.mode === 'food' ? '🍽️' : '🧍'}</div>`}
+        <div style="flex:1;min-width:0;cursor:pointer" onclick="viewSavedScan('${s.id}')">
+          <div style="font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.title}</div>
+          <div style="font-size:11.5px;color:var(--muted)">${s.date} · ${s.meta}</div>
+        </div>
+        <button class="weight-del" onclick="deleteSavedScan('${s.id}')" aria-label="Burahin">×</button>
+      </div>`).join('')}`;
+}
+
+// Init
+initTheme();
+const savedProfile = getAssessment();
+if (savedProfile) {
+  const initPlan = buildAssessmentPlan(savedProfile);
+  currentWorkoutFilter = initPlan.recLevel;
+  $$('#workoutChips .chip').forEach(c => c.classList.toggle('active', c.dataset.f === currentWorkoutFilter));
+}
+showTip();
+initBmiInputs();
+renderAssessmentCard();
+renderHome();
+renderMeals();
+renderGrocery();
+renderWorkouts();
+updateTimerUI();
+renderWeights();
+renderStats();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

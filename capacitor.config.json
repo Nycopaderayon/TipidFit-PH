@@ -1,0 +1,10 @@
+{
+  "appId": "ph.tipidfit.app",
+  "appName": "TipidFit PH",
+  "webDir": "www",
+  "backgroundColor": "#f0fdf4",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  }
+}

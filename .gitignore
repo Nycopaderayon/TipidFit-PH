@@ -1,0 +1,14 @@
+node_modules/
+.vercel/
+.env
+.env.local
+.env*.local
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/App/Pods/
+*.log
+*.apk
+.DS_Store
+Thumbs.db

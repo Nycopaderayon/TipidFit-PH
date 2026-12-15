@@ -1,0 +1,23 @@
+{
+  "name": "dietaryapp",
+  "version": "1.0.0",
+  "description": "Murang diet + libreng home exercise + tracker para sa Pinoy. Libre, walang gym, walang mahal na pagkain. Gumagana sa **Android, iOS, at Web** bilang PWA (installable, offline-capable).",
+  "main": "sw.js",
+  "scripts": {
+    "sync:android": "npx cap sync android",
+    "sync:ios": "npx cap sync ios",
+    "build:apk": "gradlew.bat assembleDebug"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
+  }
+}
