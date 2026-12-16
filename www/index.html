@@ -996,35 +996,108 @@ input:focus {
   gap: 10px;
 }
 
+.timer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 14px;
+}
+
+.timer-nudge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.timer-nudge:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.timer-dial {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  flex-shrink: 0;
+}
+
+.timer-dial svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  display: block;
+}
+
+.timer-ticks {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 2;
+  stroke-dasharray: 1.8 7.82;
+}
+
+.timer-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 11;
+}
+
+.timer-arc {
+  fill: none;
+  stroke: #22c55e;
+  stroke-width: 11;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+  filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.45));
+}
+
+.timer-arc.warn {
+  stroke: #f59e0b;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5));
+}
+
+.timer-arc.urgent {
+  stroke: #ef4444;
+  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.65));
+}
+
+.timer-center {
+  position: absolute;
+  inset: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
 .timer-display {
-  font-size: 42px;
+  font-size: 38px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
-  text-align: center;
-  margin: 10px 0 4px;
+  line-height: 1.05;
+  color: #ffffff;
 }
 
 .timer-name {
-  text-align: center;
-  font-size: 13px;
+  font-size: 11.5px;
   color: #94a3b8;
-  margin-bottom: 12px;
-}
-
-.timer-bar {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+  margin-top: 4px;
+  max-width: 128px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 14px;
-}
-
-.timer-bar > div {
-  height: 100%;
-  background: #22c55e;
-  width: 100%;
-  transition: width 0.3s linear;
 }
 
 .timer-presets {
@@ -2341,9 +2414,21 @@ input:focus {
         </div>
         <span class="tag" style="background:rgba(34,197,94,0.2);color:#86efac" id="timerStatus">Handa</span>
       </div>
-      <div class="timer-display" id="timerDisplay">00:30</div>
-      <div class="timer-name" id="timerExerciseName">Pumili ng oras o i-tap ang "Timer" sa exercise</div>
-      <div class="timer-bar"><div id="timerBarFill"></div></div>
+      <div class="timer-stage">
+        <button type="button" class="timer-nudge" onclick="nudgeTimer(-10)" title="Bawas 10 segundo" aria-label="Bawas 10 segundo">−10s</button>
+        <div class="timer-dial" aria-label="Circular workout countdown">
+          <svg viewBox="0 0 200 200">
+            <circle class="timer-ticks" cx="100" cy="100" r="92"/>
+            <circle class="timer-track" cx="100" cy="100" r="80"/>
+            <circle class="timer-arc" id="timerArc" cx="100" cy="100" r="80" stroke-dasharray="502.65" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-display" id="timerDisplay">00:30</div>
+            <div class="timer-name" id="timerExerciseName">Standard Set</div>
+          </div>
+        </div>
+        <button type="button" class="timer-nudge" onclick="nudgeTimer(10)" title="Dagdag 10 segundo" aria-label="Dagdag 10 segundo">+10s</button>
+      </div>
       <div class="timer-presets" id="timerPresets">
         <button class="preset-btn" data-sec="20" onclick="setTimerPreset(20,'Quick Set')">20s</button>
         <button class="preset-btn active" data-sec="30" onclick="setTimerPreset(30,'Standard Set')">30s</button>
@@ -3554,9 +3639,26 @@ function playBeep() {
   } catch {}
 }
 
+function playTick() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 620;
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.08);
+  } catch {}
+}
+
 let timerTotal = 30;
 let timerLeft = 30;
 let timerInt = null;
+const TIMER_CIRC = 502.65;
 
 function formatTime(sec) {
   const m = Math.floor(sec / 60);
@@ -3566,10 +3668,26 @@ function formatTime(sec) {
 
 function updateTimerUI() {
   $('#timerDisplay').textContent = formatTime(timerLeft);
-  const pct = timerTotal > 0 ? (timerLeft / timerTotal) * 100 : 0;
-  $('#timerBarFill').style.width = pct + '%';
+  const ratio = timerTotal > 0 ? Math.max(0, Math.min(1, timerLeft / timerTotal)) : 0;
+  const arc = $('#timerArc');
+  if (arc) {
+    arc.style.strokeDashoffset = (TIMER_CIRC * (1 - ratio)).toFixed(2);
+    arc.classList.remove('warn', 'urgent');
+    if (timerLeft > 0 && timerLeft <= 5 && timerTotal > 5) arc.classList.add('urgent');
+    else if (timerLeft > 0 && timerLeft <= 10 && timerTotal > 10) arc.classList.add('warn');
+  }
   $('#timerToggleBtn').textContent = timerInt ? '⏸ I-pause' : (timerLeft < timerTotal && timerLeft > 0 ? '▶ Ituloy' : '▶ Simulan');
   $('#timerStatus').textContent = timerInt ? 'Tumatakbo' : (timerLeft === 0 ? 'Tapos na!' : 'Handa');
+}
+
+function nudgeTimer(delta) {
+  const nextLeft = Math.max(5, Math.min(3600, timerLeft + delta));
+  timerLeft = nextLeft;
+  if (!timerInt || nextLeft > timerTotal) {
+    timerTotal = Math.max(nextLeft, timerInt ? timerTotal : nextLeft);
+  }
+  $$('#timerPresets .preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === timerTotal));
+  updateTimerUI();
 }
 
 function setTimerPreset(sec, label) {
@@ -3603,6 +3721,9 @@ function toggleTimer() {
   if (timerLeft <= 0) timerLeft = timerTotal;
   timerInt = setInterval(() => {
     timerLeft--;
+    if (timerLeft > 0 && timerLeft <= 3) {
+      playTick();
+    }
     if (timerLeft <= 0) {
       timerLeft = 0;
       stopTimer();
