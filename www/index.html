@@ -2150,6 +2150,145 @@ input:focus {
   gap: 5px;
 }
 
+/* Exercise Tutorial Modal */
+.tut-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+
+.tut-video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tut-offline {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  color: #cbd5e1;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.tut-anim-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 100%);
+  padding: 8px;
+}
+
+.tut-anim-stage svg {
+  width: 100%;
+  height: 100%;
+  max-width: 280px;
+}
+
+.tut-anim-badge {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.tut-anim-cue {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+@keyframes animSquat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(24px) scaleY(0.84); } }
+@keyframes animPushFloor { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(18px) rotate(6deg); } }
+@keyframes animPushWall { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+@keyframes animJackArms { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-65deg); } }
+@keyframes animJackArmsR { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(65deg); } }
+@keyframes animWalkLegL { 0%,100% { transform: rotate(-22deg); } 50% { transform: rotate(22deg); } }
+@keyframes animWalkLegR { 0%,100% { transform: rotate(22deg); } 50% { transform: rotate(-22deg); } }
+@keyframes animLunge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(18px); } }
+@keyframes animCorePulse { 0%,100% { opacity: 0.35; r: 10; } 50% { opacity: 0.9; r: 15; } }
+@keyframes animBurpee { 0%,100% { transform: translateY(-10px); } 35% { transform: translateY(22px) scaleY(0.75); } 65% { transform: translateY(30px) scaleX(1.35) scaleY(0.45); } }
+
+.a-squat { transform-origin: 140px 132px; animation: animSquat 2.1s ease-in-out infinite; }
+.a-push-floor { transform-origin: 66px 128px; animation: animPushFloor 2.0s ease-in-out infinite; }
+.a-push-wall { transform-origin: 105px 134px; animation: animPushWall 2.0s ease-in-out infinite; }
+.a-jack-l { transform-origin: 140px 62px; animation: animJackArms 1.2s ease-in-out infinite; }
+.a-jack-r { transform-origin: 140px 62px; animation: animJackArmsR 1.2s ease-in-out infinite; }
+.a-walk-l { transform-origin: 140px 88px; animation: animWalkLegL 1.1s ease-in-out infinite; }
+.a-walk-r { transform-origin: 140px 88px; animation: animWalkLegR 1.1s ease-in-out infinite; }
+.a-lunge { transform-origin: 140px 132px; animation: animLunge 2.0s ease-in-out infinite; }
+.a-core { animation: animCorePulse 1.8s ease-in-out infinite; }
+.a-burpee { transform-origin: 140px 128px; animation: animBurpee 2.6s ease-in-out infinite; }
+
+.tut-step-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tut-step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.tut-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tut-section {
+  background: var(--card-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+.tut-section-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
 @media (min-width: 640px) {
   main { padding: 20px 20px 28px; }
   .stats-grid, .hud-grid { grid-template-columns: repeat(4, 1fr); }
@@ -2412,7 +2551,10 @@ input:focus {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M12 5V2"/></svg>
           Workout Timer
         </div>
-        <span class="tag" style="background:rgba(34,197,94,0.2);color:#86efac" id="timerStatus">Handa</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" id="timerSoundBtn" onclick="toggleTimerSound()" title="Sound On/Off" style="background:rgba(255,255,255,0.12);color:#e2e8f0;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px">🔊 Sound</button>
+          <span class="tag" style="background:rgba(34,197,94,0.2);color:#86efac" id="timerStatus">Handa</span>
+        </div>
       </div>
       <div class="timer-stage">
         <button type="button" class="timer-nudge" onclick="nudgeTimer(-10)" title="Bawas 10 segundo" aria-label="Bawas 10 segundo">−10s</button>
@@ -2706,6 +2848,29 @@ input:focus {
 
     <div id="aiResultWrap"></div>
     <div id="aiHistoryWrap" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tutorialBackdrop" onclick="if(event.target===this)closeWorkoutTutorial()">
+  <div class="ai-modal" role="dialog" aria-modal="true" aria-label="Exercise Tutorial">
+    <div class="quiz-top">
+      <div style="min-width:0">
+        <span class="quiz-step-label" id="tutLevelBadge">Beginner · Tutorial</span>
+        <h3 id="tutTitle" style="font-size:17px;font-weight:800;margin-top:2px">Exercise</h3>
+      </div>
+      <button class="quiz-close" onclick="closeWorkoutTutorial()" aria-label="Isara">×</button>
+    </div>
+    <div class="mode-pills" style="margin-bottom:8px">
+      <button class="mode-pill active" id="tutTabAnim" onclick="setTutMediaMode('anim')">🎬 Offline Demo</button>
+      <button class="mode-pill" id="tutTabVideo" onclick="setTutMediaMode('video')">▶ YouTube Video</button>
+    </div>
+    <div class="tut-video-wrap" id="tutVideoWrap"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <span class="tag neutral" id="tutSetsBadge">3 × 10 reps</span>
+      <a id="tutYoutubeLink" href="#" target="_blank" rel="noopener" style="font-size:12px;font-weight:700;color:var(--brand-dark);text-decoration:none">🔎 Buksan sa YouTube ↗</a>
+    </div>
+    <div id="tutBody"></div>
+    <div class="quiz-footer" id="tutFooter" style="margin-top:14px"></div>
   </div>
 </div>
 
@@ -3595,6 +3760,7 @@ function renderWorkouts() {
         <div class="item-actions">
           <span class="tag neutral">${w.sets}</span>
           <div class="row-gap">
+            <button class="btn-outline btn-sm" onclick="openWorkoutTutorial('${w.id}')">▶ Tutorial</button>
             ${timerBtn}
             <button class="${isDone ? 'btn btn-sm' : 'btn-outline btn-sm'}" onclick="toggleWorkoutDone('${w.id}')">
               ${isDone ? '✓ Tapos na' : 'Mark Done'}
@@ -3603,6 +3769,310 @@ function renderWorkouts() {
         </div>
       </div>`;
   }).join('');
+}
+
+const WORKOUT_TUTORIALS = {
+  w1: {
+    vid: 'VL0AOiZt_lg',
+    query: 'brisk walking proper form posture',
+    muscles: 'Binti, Puso (Cardio), Core',
+    breathing: 'Huminga nang natural at tuloy-tuloy (inhale sa ilong, exhale sa bibig).',
+    steps: [
+      'Tumayo nang tuwid, nakatingin sa malayo (hindi sa sahig) at relax ang balikat.',
+      'I-swing ang mga braso nang natural habang humahakbang — heel muna ang lapag bago daliri ng paa.',
+      'Panatilihin ang brisk pace: mabilis nang konti pero kaya mo pa ring makipag-usap.'
+    ],
+    avoid: ['Huwag yumuko o tumingin nang matagal sa cellphone habang naglalakad.', 'Huwag masyadong mahaba ang hakbang para hindi ma-strain ang tuhod.']
+  },
+  w2: {
+    vid: '5NPvv40gd3Q',
+    query: 'wall push up proper form beginner',
+    muscles: 'Dibdib, Balikat, Braso (Triceps)',
+    breathing: 'Inhale habang lumalapit sa pader, exhale habang tinutulak pabalik.',
+    steps: [
+      'Tumayo isang dipa mula sa pader; ilapat ang palad sa pader kapantay ng balikat, bahagyang mas malapad sa balikat.',
+      'Panatilihing tuwid ang katawan mula ulo hanggang sakong (i-tighten ang tiyan).',
+      'Dahan-dahang ibaluktot ang siko (45° angle) hanggang halos dumikit ang dibdib sa pader, saka itulak pabalik.'
+    ],
+    avoid: ['Huwag palaylayin ang balakang o i-arko ang lower back.', 'Huwag ibuka nang sobrang lapad (90°) ang mga siko.']
+  },
+  w3: {
+    vid: 'GIz1C3yfE1s',
+    query: 'chair squat proper form beginner',
+    muscles: 'Hita (Quads), Puwet (Glutes), Hamstrings',
+    breathing: 'Inhale habang umuupo pababa, exhale habang tumatayo.',
+    steps: [
+      'Tumayo sa harap ng matibay na silya, mga paa kasing-lapad ng balikat.',
+      'Itulak paatras ang balakang habang dahan-dahang umuupo, dibdib nakataas.',
+      'Bahagyang idampi ang puwet sa silya (huwag ibagsak), saka tumayo gamit ang sakong.'
+    ],
+    avoid: ['Huwag hayaang pumasok paloob ang dalawang tuhod.', 'Huwag iangat ang sakong habang umuupo.']
+  },
+  w4: {
+    vid: 'v5U0kOOJGYk',
+    query: 'low impact jumping jacks march in place',
+    muscles: 'Full Body Cardio, Binti, Balikat',
+    breathing: 'Steady na paghinga bawat hakbang o talon — huwag pigilan ang hininga.',
+    steps: [
+      'Tumayo nang tuwid, relax ang balikat at naka-engage ang puson.',
+      'Para sa Low-Impact: mag-step side-to-side habang itinataas ang mga braso, o mag-march in place na itinataas ang tuhod.',
+      'Para sa light Jumping Jacks: magaan ang lapag ng paa sa balls of the feet.'
+    ],
+    avoid: ['Huwag mag-landing nang mabigat o matigas ang tuhod.', 'Huwag yumuko paharap kapag napapagod.']
+  },
+  w5: {
+    vid: 'ic40NXcsQ2M',
+    query: 'knee plank proper form beginner',
+    muscles: 'Core (Puson), Balikat, Lower Back',
+    breathing: 'Huminga nang dahan-dahan at malalim habang naka-hold.',
+    steps: [
+      'Ilagay ang mga siko (forearms) sa sahig direkta sa ilalim ng balikat.',
+      'I-atras nang bahagya ang mga tuhod hanggang bumuo ng tuwid na linya mula ulo hanggang tuhod.',
+      'Higpitan ang tiyan at puwet, tingin sa sahig sa pagitan ng mga kamay.'
+    ],
+    avoid: ['Huwag palaylayin ang balakang pababa (masakit sa likod).', 'Huwag itaas nang parang bundok ang puwet.']
+  },
+  w6: {
+    vid: 'HHRDXEG1YCU',
+    query: 'push up proper form tutorial',
+    muscles: 'Dibdib, Triceps, Balikat, Core',
+    breathing: 'Inhale pababa, exhale habang tinutulak pataas.',
+    steps: [
+      'Magsimula sa high plank: kamay bahagyang mas malapad sa balikat, katawan tuwid mula ulo hanggang sakong.',
+      'Ibaba nang dahan-dahan ang dibdib patungong sahig na nasa ~45° ang siko.',
+      'Itulak nang malakas pabalik sa taas habang naka-brace ang core.'
+    ],
+    avoid: ['Huwag lumaylay ang balakang ("banana back").', 'Huwag i-flare nang 90° ang mga siko para ligtas ang balikat.']
+  },
+  w7: {
+    vid: 'MxfTNXSFiYI',
+    query: 'forward lunges proper form tutorial',
+    muscles: 'Hita (Quads), Puwet (Glutes), Balance',
+    breathing: 'Inhale habang bumababa, exhale habang tumutulak pabalik.',
+    steps: [
+      'Tumayo nang tuwid, mga paa kasing-lapad ng balakang.',
+      'Humakbang nang malaki pasulong at ibaba ang balakang hanggang ~90° ang parehong tuhod.',
+      'Itulak mula sa harapang paa pabalik sa starting position, saka palitan ng kabilang paa.'
+    ],
+    avoid: ['Huwag ibagsak ang likurang tuhod sa sahig.', 'Huwag masyadong lumampas ang harapang tuhod sa daliri ng paa.']
+  },
+  w8: {
+    vid: 'eFEVKmp3M4g',
+    query: 'bodyweight squat proper form tutorial',
+    muscles: 'Hita (Quads), Puwet (Glutes), Core',
+    breathing: 'Inhale pababa, exhale habang tumatayo.',
+    steps: [
+      'Tumayo na kasing-lapad ng balikat ang paa, daliri bahagyang nakabukas palabas.',
+      'Itulak paatras ang balakang at bumaba hanggang halos parallel ang hita sa sahig, dibdib nakataas.',
+      'Idiing pababa ang buong paa (lalo ang sakong) para tumayo nang tuwid.'
+    ],
+    avoid: ['Huwag iyuko ang likod paharap.', 'Huwag pumasok paloob ang tuhod habang tumatayo.']
+  },
+  w9: {
+    vid: 'UQ78pw0WNZI',
+    query: 'forearm plank proper form tutorial',
+    muscles: 'Deep Core, Balikat, Glutes',
+    breathing: 'Tuloy-tuloy at kontroladong paghinga — huwag pigilan.',
+    steps: [
+      'Ilapat ang forearms sa sahig, siko direkta sa ilalim ng balikat.',
+      'Ituwid ang mga binti at itukod ang daliri ng paa; higpitan ang puson at puwet.',
+      'Panatilihing tuwid ang katawan na parang tabla at neutral ang leeg (tingin sa sahig).'
+    ],
+    avoid: ['Huwag bumagsak ang balakang pababa.', 'Huwag tumingala nang mataas (nakakangawit sa leeg).']
+  },
+  w10: {
+    vid: 'qLBImHhCXSw',
+    query: 'burpee beginner without push up proper form',
+    muscles: 'Full Body Conditioning, Cardio, Binti, Core',
+    breathing: 'Exhale pag-akyat/pagtayo, inhale habang bumababa sa squat.',
+    steps: [
+      'Bumaba sa squat at ilapat ang parehong kamay sa sahig sa harap ng paa.',
+      'Humakbang (step back) o magaan na tumalon pabalik sa tuwid na high plank position.',
+      'Humakbang o tumalon pabalik malapit sa kamay, saka tumayo nang tuwid na nakataas ang kamay.'
+    ],
+    avoid: ['Huwag palaylayin ang lower back kapag nasa plank.', 'Huwag madaliin — mas mahalaga ang kontroladong porma kaysa bilis.']
+  }
+};
+
+let currentTutId = null;
+let currentTutMedia = 'anim';
+
+function buildExerciseAnim(id) {
+  const floor = '<line x1="25" y1="138" x2="255" y2="138" stroke="#334155" stroke-width="3" stroke-linecap="round"/>';
+  const bodyColor = '#22c55e';
+  const headColor = '#86efac';
+  let inner = '';
+  let cue = 'Steady rhythm';
+
+  if (id === 'w1') {
+    cue = 'Brisk pace · Swing arms';
+    inner = `${floor}
+      <circle cx="140" cy="36" r="11" fill="${headColor}"/>
+      <line x1="140" y1="47" x2="140" y2="88" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+      <g class="a-walk-l"><line x1="140" y1="58" x2="122" y2="80" stroke="${headColor}" stroke-width="5" stroke-linecap="round"/><line x1="140" y1="88" x2="156" y2="134" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/></g>
+      <g class="a-walk-r"><line x1="140" y1="58" x2="158" y2="80" stroke="${headColor}" stroke-width="5" stroke-linecap="round"/><line x1="140" y1="88" x2="124" y2="134" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/></g>`;
+  } else if (id === 'w2') {
+    cue = 'Lapit (Inhale) → Tulak (Exhale)';
+    inner = `${floor}
+      <rect x="200" y="18" width="12" height="120" rx="4" fill="#475569"/>
+      <g class="a-push-wall">
+        <circle cx="132" cy="40" r="11" fill="${headColor}"/>
+        <line x1="130" y1="51" x2="105" y2="134" stroke="${bodyColor}" stroke-width="6.5" stroke-linecap="round"/>
+        <line x1="126" y1="64" x2="198" y2="62" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round"/>
+      </g>`;
+  } else if (id === 'w3') {
+    cue = 'Dampi sa silya → Tayo';
+    inner = `${floor}
+      <path d="M88 86 L122 86 L122 136 M92 86 L92 136 M88 52 L88 86" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="a-squat">
+        <circle cx="145" cy="36" r="11" fill="${headColor}"/>
+        <line x1="145" y1="47" x2="140" y2="88" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="145" y1="58" x2="178" y2="64" stroke="${headColor}" stroke-width="5" stroke-linecap="round"/>
+        <polyline points="140,88 158,108 148,135" fill="none" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`;
+  } else if (id === 'w4') {
+    cue = 'Magaan na talon o march';
+    inner = `${floor}
+      <circle cx="140" cy="38" r="11" fill="${headColor}"/>
+      <line x1="140" y1="49" x2="140" y2="92" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+      <line class="a-jack-l" x1="140" y1="60" x2="104" y2="82" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round"/>
+      <line class="a-jack-r" x1="140" y1="60" x2="176" y2="82" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round"/>
+      <line class="a-walk-l" x1="140" y1="92" x2="122" y2="134" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+      <line class="a-walk-r" x1="140" y1="92" x2="158" y2="134" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>`;
+  } else if (id === 'w5') {
+    cue = 'Tuwid ang likod · Tuhod sa sahig';
+    inner = `${floor}
+      <circle cx="194" cy="86" r="10" fill="${headColor}"/>
+      <line x1="184" y1="92" x2="96" y2="124" stroke="${bodyColor}" stroke-width="6.5" stroke-linecap="round"/>
+      <polyline points="172,96 172,134 192,134" fill="none" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="96" y1="124" x2="72" y2="135" stroke="${bodyColor}" stroke-width="5.5" stroke-linecap="round"/>
+      <circle class="a-core" cx="140" cy="108" r="12" fill="none" stroke="#38bdf8" stroke-width="2.5"/>`;
+  } else if (id === 'w6') {
+    cue = '45° siko · Dibdib pababa';
+    inner = `${floor}
+      <g class="a-push-floor">
+        <circle cx="204" cy="72" r="10" fill="${headColor}"/>
+        <line x1="194" y1="78" x2="66" y2="128" stroke="${bodyColor}" stroke-width="6.5" stroke-linecap="round"/>
+        <line x1="184" y1="84" x2="184" y2="134" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round"/>
+      </g>`;
+  } else if (id === 'w7') {
+    cue = '90°/90° tuhod · Tuwid katawan';
+    inner = `${floor}
+      <g class="a-lunge">
+        <circle cx="140" cy="36" r="11" fill="${headColor}"/>
+        <line x1="140" y1="47" x2="140" y2="88" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+        <polyline points="140,88 176,94 176,134" fill="none" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="140,88 112,114 90,126" fill="none" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`;
+  } else if (id === 'w8') {
+    cue = 'Balakang paatras · Dibdib taas';
+    inner = `${floor}
+      <g class="a-squat">
+        <circle cx="140" cy="34" r="11" fill="${headColor}"/>
+        <line x1="140" y1="45" x2="132" y2="88" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="138" y1="56" x2="176" y2="58" stroke="${headColor}" stroke-width="5" stroke-linecap="round"/>
+        <polyline points="132,88 156,108 142,135" fill="none" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`;
+  } else if (id === 'w9') {
+    cue = 'Tight core · Neutral neck';
+    inner = `${floor}
+      <circle cx="206" cy="96" r="10" fill="${headColor}"/>
+      <line x1="196" y1="100" x2="68" y2="128" stroke="${bodyColor}" stroke-width="6.5" stroke-linecap="round"/>
+      <polyline points="182,103 182,135 202,135" fill="none" stroke="${headColor}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="a-core" cx="136" cy="114" r="12" fill="none" stroke="#38bdf8" stroke-width="2.5"/>`;
+  } else {
+    cue = 'Squat → Plank → Tayo';
+    inner = `${floor}
+      <g class="a-burpee">
+        <circle cx="140" cy="36" r="11" fill="${headColor}"/>
+        <line x1="140" y1="47" x2="140" y2="90" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="140" y1="56" x2="118" y2="30" stroke="${headColor}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="140" y1="56" x2="162" y2="30" stroke="${headColor}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="140" y1="90" x2="126" y2="132" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="140" y1="90" x2="154" y2="132" stroke="${bodyColor}" stroke-width="6" stroke-linecap="round"/>
+      </g>`;
+  }
+
+  return `
+    <div class="tut-anim-stage">
+      <span class="tut-anim-badge">⚡ Works 100% Offline</span>
+      <svg viewBox="0 0 280 155" aria-label="Animated exercise form demo">${inner}</svg>
+      <span class="tut-anim-cue">${cue}</span>
+    </div>`;
+}
+
+function setTutMediaMode(mode) {
+  currentTutMedia = mode;
+  $('#tutTabAnim').classList.toggle('active', mode === 'anim');
+  $('#tutTabVideo').classList.toggle('active', mode === 'video');
+  const w = WORKOUTS.find(x => x.id === currentTutId);
+  const t = WORKOUT_TUTORIALS[currentTutId];
+  const vWrap = $('#tutVideoWrap');
+  if (!w || !t || !vWrap) return;
+
+  if (mode === 'anim') {
+    vWrap.innerHTML = buildExerciseAnim(currentTutId);
+  } else if (navigator.onLine && t.vid) {
+    vWrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${t.vid}?rel=0&modestbranding=1&playsinline=1" title="${w.name} Tutorial" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  } else {
+    vWrap.innerHTML = `<div class="tut-offline"><div style="font-size:28px">📴</div><b>Walang Internet</b><span>Gamitin ang <b>🎬 Offline Demo</b> tab sa itaas para makita ang animated guide kahit walang data!</span></div>`;
+  }
+}
+
+function openWorkoutTutorial(id) {
+  const w = WORKOUTS.find(x => x.id === id);
+  const t = WORKOUT_TUTORIALS[id];
+  if (!w || !t) return;
+  currentTutId = id;
+
+  $('#tutLevelBadge').textContent = `${w.level.toUpperCase()} · TUTORIAL`;
+  $('#tutTitle').textContent = w.name;
+  $('#tutSetsBadge').textContent = w.sets;
+  $('#tutYoutubeLink').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(t.query)}`;
+
+  // Auto-pick Offline Animated Demo when offline, or YouTube Video when online
+  setTutMediaMode(navigator.onLine ? 'video' : 'anim');
+
+  const profile = getAssessment();
+  const plan = profile ? buildAssessmentPlan(profile) : null;
+  const userInjuries = plan ? plan.injuries : [];
+  const matchedCautions = userInjuries.filter(inj => w.cautions && w.cautions[inj]).map(inj => w.cautions[inj]);
+
+  $('#tutBody').innerHTML = `
+    <div class="tags-row" style="margin-top:0;margin-bottom:8px">
+      <span class="tag blue">🎯 ${t.muscles}</span>
+    </div>
+    <div class="plan-note" style="margin-bottom:10px"><b>🌬️ Paghinga:</b> ${t.breathing}</div>
+    ${matchedCautions.length ? `<div class="injury-caution" style="margin-bottom:10px"><b>⚠️ Injury-Safe Tip Mo:</b> ${matchedCautions.join(' ')}</div>` : ''}
+    <div class="tut-section">
+      <div class="tut-section-title">✅ Tamang Porma (Step-by-Step)</div>
+      <ol class="tut-step-list">
+        ${t.steps.map((s, idx) => `<li><span class="tut-num">${idx + 1}</span><span>${s}</span></li>`).join('')}
+      </ol>
+    </div>
+    <div class="callout-red" style="margin-top:10px">
+      <h3>🚫 Iwasan</h3>
+      <ul class="clean-list">
+        ${t.avoid.map(a => `<li><span class="li-ico">•</span><span>${a}</span></li>`).join('')}
+      </ul>
+    </div>`;
+
+  const d = getToday();
+  const isDone = !!(d.workouts && d.workouts[id]);
+  $('#tutFooter').innerHTML = `
+    ${w.sec > 0 ? `<button type="button" class="btn-soft" style="flex:1" onclick="closeWorkoutTutorial();loadExerciseTimer(${w.sec}, '${w.name.replace(/'/g, "\\'")}')">⏱ Start Timer</button>` : ''}
+    <button type="button" class="${isDone ? 'btn-outline' : 'btn'}" style="flex:1" onclick="toggleWorkoutDone('${id}');openWorkoutTutorial('${id}')">
+      ${isDone ? '✓ Tapos na Ngayon' : '✓ Mark Done'}
+    </button>`;
+
+  $('#tutorialBackdrop').classList.add('open');
+}
+
+function closeWorkoutTutorial() {
+  $('#tutorialBackdrop').classList.remove('open');
+  // Unload iframe immediately so video/audio never plays in background
+  const vWrap = $('#tutVideoWrap');
+  if (vWrap) vWrap.innerHTML = '';
 }
 
 function toggleWorkoutDone(id) {
@@ -3620,39 +4090,187 @@ function toggleWorkoutDone(id) {
   updateToday(patch);
 }
 
-// Offline Web Audio Beep
-function playBeep() {
+// Offline Audio Engine (WAV <audio> + Web Audio fallback so localhost, iOS, & Android always play)
+let timerAudioCtx = null;
+let timerSoundOn = localStorage.getItem('tipidfit_timer_sound') !== '0';
+let tickWavUrl = null;
+let chimeWavUrl = null;
+
+function buildWavDataUrl(notes) {
+  const sampleRate = 22050;
+  const maxEnd = Math.max(...notes.map(n => n.t + n.d)) + 0.05;
+  const numSamples = Math.ceil(sampleRate * maxEnd);
+  const pcm = new Int16Array(numSamples);
+
+  for (const n of notes) {
+    const start = Math.floor(n.t * sampleRate);
+    const len = Math.floor(n.d * sampleRate);
+    for (let i = 0; i < len && start + i < numSamples; i++) {
+      const t = i / sampleRate;
+      const env = Math.min(1, t / 0.01) * Math.exp(-3.5 * (t / n.d));
+      const wave = 0.7 * Math.sin(2 * Math.PI * n.f * t) + 0.3 * Math.sin(4 * Math.PI * n.f * t);
+      const val = pcm[start + i] + Math.round(wave * env * (n.v || 0.55) * 32767);
+      pcm[start + i] = Math.max(-32767, Math.min(32767, val));
+    }
+  }
+
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const view = new DataView(buf);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + pcm.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) view.setInt16(44 + i * 2, pcm[i], true);
+
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+
+function ensureTimerWavs() {
+  if (!tickWavUrl) {
+    tickWavUrl = buildWavDataUrl([{ f: 740, t: 0, d: 0.11, v: 0.55 }]);
+  }
+  if (!chimeWavUrl) {
+    chimeWavUrl = buildWavDataUrl([
+      { f: 523.25, t: 0.00, d: 0.20, v: 0.65 },
+      { f: 659.25, t: 0.16, d: 0.20, v: 0.65 },
+      { f: 783.99, t: 0.32, d: 0.20, v: 0.65 },
+      { f: 1046.5, t: 0.48, d: 0.55, v: 0.75 }
+    ]);
+  }
+}
+
+function unlockTimerAudio() {
+  if (!timerSoundOn) return null;
+  ensureTimerWavs();
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.22, 0.44].forEach(delay => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 880;
-      gain.gain.setValueAtTime(0.18, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + delay);
-      osc.stop(ctx.currentTime + delay + 0.18);
-    });
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      if (!timerAudioCtx) timerAudioCtx = new AudioCtx();
+      if (timerAudioCtx.state === 'suspended') timerAudioCtx.resume().catch(() => {});
+    }
+  } catch {}
+  return timerAudioCtx;
+}
+
+function playWav(url, fallbackNotes) {
+  if (!timerSoundOn) return;
+  try {
+    const a = new Audio(url);
+    a.volume = 1.0;
+    const p = a.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => playWebAudioNotes(fallbackNotes));
+    }
+  } catch {
+    playWebAudioNotes(fallbackNotes);
+  }
+}
+
+function playWebAudioNotes(notes) {
+  try {
+    const ctx = timerAudioCtx || unlockTimerAudio();
+    if (!ctx) return;
+    const fire = () => {
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, ctx.currentTime + n.t);
+        gain.gain.setValueAtTime(0.45, ctx.currentTime + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + n.t);
+        osc.stop(ctx.currentTime + n.t + n.d + 0.02);
+      });
+    };
+    if (ctx.state === 'suspended') ctx.resume().then(fire).catch(() => {});
+    else fire();
   } catch {}
 }
 
-function playTick() {
+function updateTimerSoundBtn() {
+  const btn = $('#timerSoundBtn');
+  if (btn) btn.textContent = timerSoundOn ? '🔊 Sound' : '🔇 Muted';
+}
+
+function toggleTimerSound() {
+  timerSoundOn = !timerSoundOn;
+  localStorage.setItem('tipidfit_timer_sound', timerSoundOn ? '1' : '0');
+  updateTimerSoundBtn();
+  if (timerSoundOn) {
+    unlockTimerAudio();
+    playBeep();
+    showToast('🔊 Timer sound ON');
+  } else {
+    showToast('🔇 Timer sound muted');
+  }
+}
+
+function playTick(freq = 740) {
+  if (!timerSoundOn) return;
+  ensureTimerWavs();
+  playWav(tickWavUrl, [{ f: freq, t: 0, d: 0.11 }]);
+}
+
+let finishVoiceAudio = null;
+
+function speakFinishLine() {
+  if (!timerSoundOn) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = 620;
-    gain.gain.setValueAtTime(0.1, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.08);
+    if (!finishVoiceAudio) finishVoiceAudio = new Audio('audio/finish-tagalog.mp3?v=2');
+    finishVoiceAudio.currentTime = 0;
+    finishVoiceAudio.volume = 1.0;
+    const p = finishVoiceAudio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => fallbackSpeechFinish());
+    }
+  } catch {
+    fallbackSpeechFinish();
+  }
+}
+
+function fallbackSpeechFinish() {
+  if (!timerSoundOn || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance('Tang ina, ang galing mo naman!');
+    const voices = window.speechSynthesis.getVoices() || [];
+    const phVoice = voices.find(v => /^(fil|tl)/i.test(v.lang)) || voices.find(v => /philippines|filipino|tagalog/i.test(v.name));
+    if (phVoice) { utter.voice = phVoice; utter.lang = phVoice.lang; }
+    else { utter.lang = 'fil-PH'; }
+    utter.rate = 0.98;
+    utter.pitch = 1.0;
+    window.speechSynthesis.speak(utter);
   } catch {}
+}
+
+function playBeep() {
+  if (navigator.vibrate) {
+    try { navigator.vibrate([200, 100, 200, 100, 350]); } catch {}
+  }
+  if (!timerSoundOn) return;
+  ensureTimerWavs();
+  playWav(chimeWavUrl, [
+    { f: 523.25, t: 0.00, d: 0.20 },
+    { f: 659.25, t: 0.16, d: 0.20 },
+    { f: 783.99, t: 0.32, d: 0.20 },
+    { f: 1046.5, t: 0.48, d: 0.55 }
+  ]);
+  setTimeout(speakFinishLine, 550);
 }
 
 let timerTotal = 30;
@@ -3718,7 +4336,9 @@ function toggleTimer() {
     updateTimerUI();
     return;
   }
+  unlockTimerAudio();
   if (timerLeft <= 0) timerLeft = timerTotal;
+  playTick(540);
   timerInt = setInterval(() => {
     timerLeft--;
     if (timerLeft > 0 && timerLeft <= 3) {
@@ -5046,6 +5666,7 @@ renderMeals();
 renderGrocery();
 renderWorkouts();
 updateTimerUI();
+updateTimerSoundBtn();
 renderWeights();
 renderStats();
 
